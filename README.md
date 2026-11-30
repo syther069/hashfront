@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/syther069/hashfront/actions/workflows/ci.yml/badge.svg)](https://github.com/syther069/hashfront/actions/workflows/ci.yml) · MIT · Built for X Layer TapeOut Accelerate (Build X Series)
 
-**When a DeFi frontend gets hijacked, Hashfront catches it in under a minute, warns users on Telegram and on chain, and keeps a copy of the approved app that the attacker cannot touch.**
+**Frontend integrity for DeFi: when the site users open stops matching the release its maintainers approved (a taken-over host or domain serving a changed app), Hashfront catches it in about a minute, warns users on Telegram and on chain, and keeps a copy of the approved app that the attacker cannot touch.**
 
 > **Success metric:** hijack to onchain alert in **about a minute** (measured on mainnet: 51 s in the [rehearsal](docs/evidence-hijack-rehearsal.md), 44 s and 65 s in the [live runs](docs/evidence-okx-gateway-alert.md); about 70 s at worst, because the watcher checks every 30 s and confirms on a second check) · watching: **8 h, 960 checks, 100 % schedule uptime, one declared drill, 0 alerts outside it** ([`docs/metrics.md`](docs/metrics.md)); one run is too little to claim a false-alarm rate · detection still works **with OKX down**.
 >
@@ -14,7 +14,7 @@ Every frontend release is approved by maintainers through a **TapeOut policy cir
 
 ## The problem, with numbers
 
-An attacker doesn't need to touch the contracts. They take over the domain at the registrar or DNS host and serve an identical-looking app that asks the wallet for an unlimited approval to their address.
+An attacker doesn't need to touch the contracts. They take over the domain at the registrar or DNS host, or the hosting account, and serve an identical-looking app that asks the wallet for an unlimited approval to their address.
 
 | When | What happened | Loss | Source |
 |---|---|---|---|
@@ -69,7 +69,7 @@ TapeSend is an onchain record delivered to subscribed TapeSend identities. It is
 ## Honest limitations
 
 - **Content-integrity monitoring is not new.** What is new here is the combination: an onchain release policy, a verified fallback copy on DeWEB, an onchain alert, and the attacker's addresses named from the approved bytes.
-- **Our live demo is a hosting compromise, not a DNS hijack.** We do not own a domain, so the demo deploys a bad build to the protocol's `*.vercel.app` host. Certificate Transparency, registry and DNSSEC signals cannot show a hijack on a shared `vercel.app` certificate and are tested on recorded responses only.
+- **Our live demo is a hosting compromise, not a DNS hijack.** We chose not to buy a domain for the hackathon, so the demo deploys a bad build to the protocol's `*.vercel.app` host. Certificate Transparency, registry and DNSSEC signals cannot show a hijack on a shared `vercel.app` certificate and are tested on recorded responses only.
 - **Address extraction is best-effort triage.** Addresses that are obfuscated or fetched at runtime are missed.
 - **A user-side guard protects only users who installed it.** It is a reference for wallets to read the same feed.
 - **One vantage point.** The watcher sees what its own network sees. A hijacker who serves the real page to the watcher is caught by the DNS and certificate signals, and in the browser of every Guard user, whose page is checked file by file against the release.

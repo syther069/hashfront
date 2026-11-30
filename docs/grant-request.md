@@ -3,7 +3,7 @@
 Where: the hackathon's official Telegram or Discord, in the builders/support channel, or a DM to an organizer listed there. Nothing here is sent automatically. Never share keys or passwords; the address below is public and safe to share.
 
 ## Message
-> Hi team, I'm building **Hashfront** for TapeOut Accelerate. It detects DeFi frontend domain hijacks and points users to a verified copy of the last approved release, hosted on **DeWEB**. Releases are gated by a TapeOut policy circuit (2-of-3 + timelock, evaluated on X Layer), and alerts go out over Telegram and TapeSend.
+> Hi team, I'm building **Hashfront** for TapeOut Accelerate. It detects when a DeFi frontend stops matching its approved release (a hijacked host or domain) and points users to a verified copy of the last approved release, hosted on **DeWEB**. Releases are gated by a TapeOut policy circuit (2-of-3 + timelock, evaluated on X Layer), and alerts go out over Telegram and TapeSend.
 >
 > Everything already works on a fork of X Layer mainnet (circuit tape-out, container open and bind, gated upload to SiteRegistry). To go live I need about **0.09 OKB**, mostly the 0.08 OKB DeWEB container fee, which is more than my current budget.
 >
