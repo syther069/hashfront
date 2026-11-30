@@ -319,7 +319,7 @@ The official criteria and the FAQ say that judges score "the potential to expand
 | F7 | Users, one adopter, go-to-market | user + Claude | todo |
 | F8 | Real maintainers ⛓ | user + Claude | todo |
 | F9 | Domain decision ⛓ | user | decide by Nov 30 |
-| F10 | Guard for any listed site | Claude | todo |
+| F10 | Guard for any listed site | Claude | done (`feat/f10-guard-sites`): `config.js` holds a list of sites, `bg.js` picks the feed by the page's origin, the popup reads the active tab, `npm run guard:manifest` writes the list into `manifest.json` (unit test keeps them in sync); no store submission |
 | F11 | Rate limit API | Claude + user | todo |
 | F12 | Always-on watcher | user choice | todo |
 | F13 | Why a circuit | Claude | todo |

@@ -75,7 +75,7 @@ before(async () => {
   await writeFile(path.join(ext, "manifest.json"), JSON.stringify(manifest));
   await writeFile(
     path.join(ext, "config.js"),
-    `self.HF_CONFIG = ${JSON.stringify({ statusUrl: `${base}api/status`, verifiedCopyUrl: "https://4-2-409.tapekit.org/", statusPageUrl: "https://hashfront-status.vercel.app/", cacheMs: 0 })};\n`,
+    `self.HF_CONFIG = ${JSON.stringify({ cacheMs: 0, sites: [{ name: "local demo", origin: base.replace(/\/$/, ""), statusUrl: `${base}api/status`, verifiedCopyUrl: "https://4-2-409.tapekit.org/", statusPageUrl: "https://hashfront-status.vercel.app/" }] })};\n`,
   );
 
   userData = path.join(tmp, "profile");
@@ -104,6 +104,15 @@ async function open(ctx = context) {
   await page.waitForLoadState("load");
   await page.waitForTimeout(1500); // the verdict needs the feed and the page hash
   return page;
+}
+
+/**
+ * Starts keyboard focus inside the overlay: a click on its backdrop (not on a link or the button) makes it the point
+ * the next Tab moves from, so the order is link, link, button however the browser window got focus.
+ */
+async function focusOverlay(page) {
+  await page.bringToFront();
+  await page.mouse.click(2, 2);
 }
 
 const sign = (page) =>
@@ -215,6 +224,7 @@ test("'I understand the risk' (a real click) lifts the block for this page", asy
   feed = { mode: "alert" };
   const page = await open();
   // the overlay lives in a closed shadow root, so reach its button with the keyboard: two links, then the button
+  await focusOverlay(page);
   for (let i = 0; i < 3; i++) await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
   await page.waitForTimeout(300);
@@ -263,6 +273,7 @@ test("the handshake works whichever content script runs first (the isolated one 
     feed = { mode: "alert" };
     page = await open(ctx2);
     assert.equal(await sign(page), "rejected:4001");
+    await focusOverlay(page);
     for (let i = 0; i < 3; i++) await page.keyboard.press("Tab");
     await page.keyboard.press("Enter");
     await page.waitForTimeout(300);
