@@ -11,7 +11,7 @@ Record at 1080p, with the browser zoom at 110 % so small text stays readable. Op
 
 Speak slowly. Every claim on screen should be something the viewer can see.
 
-**Draft v3 (Nov 26).** We have no domain of our own, so the live hijack is a *hosting compromise* of `hashswap-demo.vercel.app` (someone deploys a bad build to the protocol's host). Say so in the voice-over; do not call it a DNS hijack. CT, RDAP and DNSSEC are shown only from recorded fixtures, with a caption saying so. Everything in the table is built and on `main`; the live run and its checklist are in [`RUNBOOK-hijack-e2.md`](RUNBOOK-hijack-e2.md). Rehearse twice before recording.
+**Draft v3 (Nov 26).** We decided on Nov 30 not to buy a domain (F9), so the pitch is *frontend integrity* and the live hijack is a *hosting compromise* of `hashswap-demo.vercel.app` (someone deploys a bad build to the protocol's host). Say so in the voice-over; do not call it a DNS hijack. CT, RDAP and DNSSEC are shown only from recorded fixtures, with a caption saying so. Everything in the table is built and on `main`; the live run and its checklist are in [`RUNBOOK-hijack-e2.md`](RUNBOOK-hijack-e2.md). Rehearse twice before recording.
 
 | Time | On screen | Voice-over |
 |---|---|---|
@@ -37,7 +37,7 @@ cd ..\deploy\hashswap-hijack; vercel deploy --prod --yes; cd ..\..\hashfront   #
 cd ..\deploy\hashswap-demo;   vercel deploy --prod --yes; cd ..\..\hashfront   # restore
 ```
 
-Each live run sends 2 onchain alerts, about 0.00001 OKB from the reporter wallet, which holds about 0.00004 OKB. That is enough for about 4 runs.
+Each live run sends 2 onchain alerts, about 0.00001 OKB from the reporter wallet, which held about 0.00526 OKB on Nov 30. That is enough for hundreds of runs.
 
 ## If you'd rather not run it live
 

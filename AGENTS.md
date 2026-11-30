@@ -3,7 +3,7 @@
 Instructions for AI coding agents (and humans) working in this repo. Read `RULES.md`, `MEMORY.md` and `IMPLEMENTATION_PLAN.md` first.
 
 ## Project in one paragraph
-Hashfront protects DeFi frontends from domain hijacks:
+Hashfront protects the integrity of DeFi frontends (a taken-over host or domain serving a changed app):
 - **Releases:** each frontend release is approved by maintainers and staged on TapeOut **DeWEB** through `ReleaseGate.sol`. It goes live only when a TapeOut **policy circuit** (NAND netlist) evaluated on **X Layer** allows it.
 - **Watcher:** compares the protocol's normal domain with the live onchain release, and alerts over Telegram and **TapeSend** when they differ.
 
