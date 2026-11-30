@@ -26,6 +26,7 @@ The official criteria and the FAQ say that judges score "the potential to expand
 **N1: prove the OKX Gateway alert live** (1 h, ⛓ needs a "go", about 0.00001 OKB)
 - **Run:** `pwsh scripts/with-okx.ps1 pwsh scripts/run-watcher.ps1 -Site https://hashswap-demo.vercel.app/ -TelegramChat 6977270776 -Log .watcher/watch.jsonl`, then the hijack and restore steps in `docs/RUNBOOK-hijack-e2.md`.
 - **Done when:** the log line says `via okx-gateway+rpc (OKX order …)`.
+- **Status (Nov 30): done.** The alert went through the gateway (tx `0x82b65f3a…`, OKX order `b0e92c89…`), and so did the all-clear (tx `0xa6573209…`, order `bf5891ee…`); see `docs/evidence-okx-gateway-alert.md` run 2. Hijack to alert: 65 s this run (worst case about 70 s), so the README now says "about a minute".
 - **Record it:** the tx and order id go into `docs/evidence-okx-gateway-alert.md` and the README OKX table. Remove the "not yet proven" wording.
 - **Needs F2 first:** the reporter top-up.
 
