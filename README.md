@@ -4,7 +4,7 @@
 
 **When a DeFi frontend gets hijacked, Hashfront catches it in under a minute, warns users on Telegram and on chain, and keeps a copy of the approved app that the attacker cannot touch.**
 
-> **Success metric:** hijack to onchain alert in **under 60 s** (measured on mainnet: 51 s in the [rehearsal](docs/evidence-hijack-rehearsal.md), 44 s in the [Nov 27 live run](docs/evidence-okx-gateway-alert.md)) · watching: **8 h, 960 checks, 100 % schedule uptime, one declared drill, 0 alerts outside it** ([`docs/metrics.md`](docs/metrics.md)); one run is too little to claim a false-alarm rate · detection still works **with OKX down**.
+> **Success metric:** hijack to onchain alert in **about a minute** (measured on mainnet: 51 s in the [rehearsal](docs/evidence-hijack-rehearsal.md), 44 s and 65 s in the [live runs](docs/evidence-okx-gateway-alert.md); about 70 s at worst, because the watcher checks every 30 s and confirms on a second check) · watching: **8 h, 960 checks, 100 % schedule uptime, one declared drill, 0 alerts outside it** ([`docs/metrics.md`](docs/metrics.md)); one run is too little to claim a false-alarm rate · detection still works **with OKX down**.
 >
 > The minute is for a **changed website**. Certificate and registry changes (new certificate, nameservers, DNSSEC) are polled about every 10 minutes, so those alerts can take that long; DNS changes are checked on every pass.
 
@@ -123,7 +123,7 @@ Hashfront uses OKX's APIs on X Layer for the parts where a hijack hurts most. De
 |---|---|---|
 | **Am I affected?** | Security: approvals | During an alert, users paste their address and see every X Layer token approval. The ones not to the protocol's contracts are flagged (plain wallet, unlisted, or flagged by OKX), with a one-click revoke |
 | **Approve with a second opinion** | Security: transaction scan | A maintainer sees OKX's pre-execution scan of the exact `approve` transaction before signing; a warning must be acknowledged |
-| **Alerts that get through** | Onchain Gateway: simulate, gas price, broadcast, orders | The alert path simulates with OKX, prices with the gateway, and broadcasts the same signed bytes through OKX and the RPC (so never a double alert). **Tested against a mock gateway on a fork and with live read-only calls.** The live mainnet hijack on Nov 27 sent its alert 44 s after the hijack went live (TapeSend tx [`0xba9c1079…`](https://www.oklink.com/xlayer/tx/0xba9c1079a9a0513a7a96eb4b49db8c2cdf41325d30962daa441a29211bf2bc6a)), but the watcher ran without OKX keys, so that alert went **over the plain RPC path, not the gateway** (no OKX order id). A live broadcast through the gateway is still to be proven ([evidence](docs/evidence-okx-gateway-alert.md), [runbook](docs/RUNBOOK-hijack-e2.md)) |
+| **Alerts that get through** | Onchain Gateway: simulate, gas price, broadcast, orders | The alert path simulates with OKX, prices with the gateway, and broadcasts the same signed bytes through OKX and the RPC (so never a double alert). **Proven live on mainnet (Nov 30):** a hijack of the demo site was announced on chain through the gateway: alert tx [`0x82b65f3a…`](https://www.oklink.com/xlayer/tx/0x82b65f3a619cbfa11fc8b7a9ebbd2dc304563cc26313f56132b0b243ec723a90) (OKX order `b0e92c89…`) and all-clear [`0xa6573209…`](https://www.oklink.com/xlayer/tx/0xa65732091811ae9089835a93d1765389b2cd1efc913fd6e81d20a0d6f6b5a138) (OKX order `bf5891ee…`), both priced with the gateway's gas price and carrying the Builder Code ([evidence](docs/evidence-okx-gateway-alert.md), [runbook](docs/RUNBOOK-hijack-e2.md)) |
 | **Never out of gas** | Balance + Gateway gas price | The watcher warns the team before the reporter wallet can't pay for 3 alerts |
 | **Phishing signal anywhere** | Security: dapp-scan | The domain blacklist check runs over REST, so it also works in GitHub Actions |
 | **Costs in dollars** | Market: price | Fees on the status page, the approve page and `hashfront init` show OKB and USD |
@@ -147,7 +147,7 @@ flowchart LR
     DNS["DNS / TLS / OnchainOS dapp-scan"] --> Watcher
     CT["Certificate Transparency<br/>(CertSpotter, crt.sh)"] --> Watcher
     RDAP["Registry: RDAP + DNSSEC (DoH)"] --> Watcher
-    Watcher -->|"MISMATCH x2"| Alert["ReleaseGate.alert(): TapeSend + Telegram<br/>(live on mainnet Nov 27 via RPC;<br/>OKX Gateway path fork-tested, live broadcast not yet proven)"]
+    Watcher -->|"MISMATCH x2"| Alert["ReleaseGate.alert(): TapeSend + Telegram<br/>(live on mainnet through the<br/>OKX Gateway, Nov 30)"]
     Watcher -->|"changed files"| Suspects["suspected attacker addresses"]
     Alert --> Status["status page + badge: ALERT"]
   end
