@@ -19,7 +19,7 @@ The protocol team that owns the frontend. Users are protected for free: they onl
 |---|---|---|
 | **Free** (X Layer protocols) | $0 | self-hosted watcher, CLI, status page, onchain alerts, verified copy on DeWEB |
 | **Hosted** (est.) | $99 per month | hosted watcher with 24/7 uptime, Telegram alerts, CT and DNSSEC signals |
-| **Protected** (est.) | $299 per month | hosted plus a second vantage point, the guardian pause for the protocol's contracts, attacker-address reports |
+| **Protected** (est.) | $299 per month | hosted plus a second vantage point, attacker-address reports |
 
 Running costs are tiny: an alert costs about 0.000005 OKB and a release upload about 0.0002 OKB at today's X Layer gas price. The cost of the hosted plans is the watcher server, not the chain.
 

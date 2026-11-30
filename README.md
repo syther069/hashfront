@@ -30,7 +30,7 @@ Users can't see the difference, and teams usually find out from their users.
 ## Who uses it, and who pays
 
 - **Users:** a DeFi protocol team (a named persona comes from the D3 interviews) and the people who use its frontend.
-- **Payer:** the protocol. X Layer protocols get a free tier with a self-hosted watcher. A hosted watcher plus a second vantage point plus the guardian pause is the paid plan (for example $99-299 per month).
+- **Payer:** the protocol. X Layer protocols get a free tier with a self-hosted watcher. A hosted watcher plus a second vantage point is the paid plan (for example $99-299 per month).
 - The reasoning, with loss per incident against price, is in [`docs/business.md`](docs/business.md).
 
 ## Alternatives vs Hashfront
@@ -74,7 +74,7 @@ TapeSend is an onchain record delivered to subscribed TapeSend identities. It is
 - **A user-side guard protects only users who installed it.** It is a reference for wallets to read the same feed.
 - **One vantage point.** The watcher sees what its own network sees. A hijacker who serves the real page to the watcher is caught by the DNS and certificate signals, and in the browser of every Guard user, whose page is checked file by file against the release.
 - **One onchain alert text covers several causes.** A new certificate, a registry change and a DNS change all open the same incident and send alert kind 2, whose fixed onchain text says "domain records changed". The team's Telegram notice names the real cause. The text lives in the deployed gate and cannot change without a redeploy.
-- **The guardian pause is an experiment, and fork-only.** `contracts/src/DemoVault.sol` and `--guardian-call` show a protocol letting one narrow key pause its own contract when an incident is confirmed (once per incident; only the owner unpauses). The watcher refuses it on X Layer mainnet, because one false positive pausing a live protocol is a liability. It is not deployed anywhere.
+- **No automatic pause.** A guardian pause (the watcher pausing the protocol's own contract on an incident) was prototyped on a fork and removed, because one false positive pausing a live protocol is a liability. Hashfront warns users and blocks signing in the Guard; it never touches the protocol's contracts.
 - **Batch revoke may ask for an EIP-7702 upgrade.** Tested with a real OKX Wallet on X Layer: it revoked two approvals in one confirmation, but only after the wallet asked to upgrade the account with EIP-7702 (with its own risk warning). The page says so, and the per-row Revoke button sends a plain approval of 0 with no upgrade. See [`docs/evidence-batch-revoke-okx-wallet.md`](docs/evidence-batch-revoke-okx-wallet.md).
 - **Pricing is a hypothesis.** It is not validated by paying customers; see [`docs/business.md`](docs/business.md).
 
@@ -223,9 +223,9 @@ hashfront init --site https://app.example.org --maintainers 0xM1,0xM2,0xM3 \
 
 | Suite | Count | Covers |
 |---|---|---|
-| `forge test` | 62 (50 without the fork tests) | gate lifecycle, policy, fuzzing, manifest compatibility with the CLI, alerts, plus X Layer fork tests (contract holder on the real SiteRegistry, real TapeSend hub, the live circuit #4 evaluated by an unrelated address, a second gate on #4, one alert delivered to a second project's inbox) |
-| unit (`npm test`) | 249 | circuit truth table, Merkle and manifest, preflight, keystore, init input, template guards; watcher compare, CDN and adversarial cases, DNS, certificate, CT, registry and scan signals, suspects, incident state machine, metrics report; OKX client and latency ring; web handlers and revoke logic; Guard request filter, verdict logic and DOM check |
-| end-to-end | CLI suites, watcher 9, web 15, Guard 11 (web and Guard also run in CI) | CLI on anvil and on a fork (`init`, Action sequence, demo release), watcher MATCH→MISMATCH, one alert per incident and the attacker address from a hijack build, Playwright on the status, approve and badge pages including suspects and revoke-all against a real anvil allowance, and the real extension loaded in Edge against the good and hijack builds, a cloaking host and a script added after load |
+| `forge test` | 53 (41 without the fork tests) | gate lifecycle, policy, fuzzing, manifest compatibility with the CLI, alerts, plus X Layer fork tests (contract holder on the real SiteRegistry, real TapeSend hub, the live circuit #4 evaluated by an unrelated address, a second gate on #4, one alert delivered to a second project's inbox) |
+| unit (`npm test`) | 242 | circuit truth table, Merkle and manifest, preflight, keystore, init input, template guards; watcher compare, CDN and adversarial cases, DNS, certificate, CT, registry and scan signals, suspects, incident state machine, metrics report; OKX client and latency ring; web handlers and revoke logic; Guard request filter, verdict logic and DOM check |
+| end-to-end | CLI suites, watcher 7, web 15, Guard 11 (web and Guard also run in CI) | CLI on anvil and on a fork (`init`, Action sequence, demo release), watcher MATCH→MISMATCH, one alert per incident and the attacker address from a hijack build, Playwright on the status, approve and badge pages including suspects and revoke-all against a real anvil allowance, and the real extension loaded in Edge against the good and hijack builds, a cloaking host and a script added after load |
 
 ## Security model and limits
 

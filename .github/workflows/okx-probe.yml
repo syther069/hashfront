@@ -1,0 +1,36 @@
+name: OKX probe
+
+# Once a day, ask every OKX Onchain OS endpoint Hashfront uses (read-only, nothing is signed or sent) so a changed
+# OKX path shows up as a red run before anyone depends on it. It runs only when the repo has the three OKX secrets.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OKX_API_KEY: ${{ secrets.OKX_API_KEY }}
+      OKX_SECRET_KEY: ${{ secrets.OKX_SECRET_KEY }}
+      OKX_API_PASSPHRASE: ${{ secrets.OKX_API_PASSPHRASE }}
+    steps:
+      - name: Skip without secrets
+        if: env.OKX_API_KEY == '' || env.OKX_SECRET_KEY == '' || env.OKX_API_PASSPHRASE == ''
+        run: echo "OKX secrets are not set; nothing to probe."
+      - uses: actions/checkout@v4
+        if: env.OKX_API_KEY != '' && env.OKX_SECRET_KEY != '' && env.OKX_API_PASSPHRASE != ''
+      - uses: actions/setup-node@v4
+        if: env.OKX_API_KEY != '' && env.OKX_SECRET_KEY != '' && env.OKX_API_PASSPHRASE != ''
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+        if: env.OKX_API_KEY != '' && env.OKX_SECRET_KEY != '' && env.OKX_API_PASSPHRASE != ''
+      - name: Probe the OKX endpoints (read-only)
+        if: env.OKX_API_KEY != '' && env.OKX_SECRET_KEY != '' && env.OKX_API_PASSPHRASE != ''
+        run: node scripts/okx-probe.ts
