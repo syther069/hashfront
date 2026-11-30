@@ -106,6 +106,7 @@ function parseSignals(list: string, opts: { state?: string | undefined; rebaseli
     cert: names.includes("cert"),
     scan: names.includes("scan"),
     ct: names.includes("ct"),
+    ...(process.env.CERTSPOTTER_API_KEY?.trim() ? { ctApiKey: process.env.CERTSPOTTER_API_KEY.trim() } : {}),
     registry: names.includes("registry"),
     rebaseline: opts.rebaseline,
     ...(opts.state ? { statePath: opts.state } : {}),
@@ -155,7 +156,7 @@ function signalsJson(s: SignalsReport) {
       ? {
           ct: {
             level: s.ct.level,
-            ...(s.ct.source ? { source: s.ct.source, seen: s.ct.seen } : {}),
+            ...(s.ct.source ? { source: s.ct.source, ...(s.ct.domain ? { domain: s.ct.domain } : {}), seen: s.ct.seen } : {}),
             ...(s.ct.error ? { error: s.ct.error } : {}),
             ...(s.ct.findings.length ? { findings: s.ct.findings.map((f) => `${f.severity}: ${f.message} [${f.hosts.join(", ")}]`) } : {}),
           },
