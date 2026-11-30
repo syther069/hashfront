@@ -90,7 +90,42 @@
     return { ok: unknown.length === 0, unknown: unknown.slice(0, 10) };
   }
 
-  const api = { sha256Hex, decide, safeSuspects, checkDom };
+  /**
+   * The protected site whose origin is `origin`, or null. An entry counts only when its origin is an exact origin
+   * (no path) and its URLs are https, so a typo in config.js cannot point a site at a wrong feed.
+   */
+  function siteFor(config, origin) {
+    const sites = config && Array.isArray(config.sites) ? config.sites : [];
+    for (const s of sites) {
+      if (!s || typeof s.origin !== "string" || typeof s.statusUrl !== "string") continue;
+      let o;
+      try {
+        o = new URL(s.origin);
+      } catch {
+        continue;
+      }
+      if (o.origin !== s.origin || s.origin !== origin) continue;
+      if (!/^https?:\/\//.test(s.statusUrl)) continue;
+      return s;
+    }
+    return null;
+  }
+
+  /** Match patterns for manifest.json: the protected pages, and the hosts the background script fetches feeds from. */
+  function manifestPatterns(config) {
+    const sites = config && Array.isArray(config.sites) ? config.sites : [];
+    const pages = [];
+    const feeds = [];
+    for (const s of sites) {
+      if (!siteFor(config, s && s.origin)) continue;
+      pages.push(`${s.origin}/*`);
+      feeds.push(`${new URL(s.statusUrl).origin}/*`);
+    }
+    const uniq = (a) => Array.from(new Set(a));
+    return { matches: uniq(pages), hostPermissions: uniq([...pages, ...feeds]) };
+  }
+
+  const api = { sha256Hex, decide, safeSuspects, checkDom, siteFor, manifestPatterns };
   root.HashfrontGuard = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

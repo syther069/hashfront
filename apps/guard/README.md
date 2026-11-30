@@ -26,11 +26,23 @@ A Manifest V3 browser extension (Chrome, Edge, Brave) that stops a wallet signat
 1. `npm run pack:guard`, or use `dist/hashfront-guard.zip` from the GitHub Release; unzip it.
 2. Open `chrome://extensions` (or `edge://extensions`), turn on Developer mode, choose "Load unpacked" and pick the folder.
 
-It is not on the Chrome Web Store. The watched site and the feed are set in `manifest.json` (`matches`, `host_permissions`) and `config.js`; change them to protect another protocol.
+It is not on the Chrome Web Store.
+
+## Protect another site
+
+The protected sites are a list in `config.js`. Each entry has the site's exact origin, the protocol's Hashfront feed (`/api/status`), its verified copy and its status page:
+
+```js
+{ name: "Your protocol", origin: "https://app.example.org", statusUrl: "https://your-status.example/api/status", verifiedCopyUrl: "https://<n>-<c>-<p>.tapekit.org/", statusPageUrl: "https://your-status.example/" }
+```
+
+Then run `npm run guard:manifest`. It writes the same sites into `manifest.json`, because the browser only runs the Guard on pages it lists there. A unit test fails while the two lists differ, and `npm run pack:guard` refuses to pack.
+
+The background script picks the feed by the page's origin. A page whose origin is not listed is never touched. The popup says "not protected" on any other tab.
 
 ## Tests
 
 ```bash
-npm test -w apps/guard          # request filter, verdict logic, DOM check, hash
+npm test -w apps/guard          # request filter, verdict logic, DOM check, hash, site list and manifest sync
 npm run test:e2e -w apps/guard  # loads the real extension in Edge/Chrome against local good and hijack builds
 ```
