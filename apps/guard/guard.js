@@ -39,11 +39,49 @@
     }
   }
 
-  const decision = G.decide(status, location.origin, local);
+  // The DOM check: the scripts and styles this page actually loads must be files of the approved release. Unlike the
+  // fetch above, a host cannot answer it with a clean copy, because it reads the page the user is looking at.
+  let dom = null;
+  const matchedFeed = status && (status.status === "ok" || status.status === "warn") && status.site === location.origin;
+  if (matchedFeed) {
+    if (document.readyState === "loading") await new Promise((r) => document.addEventListener("DOMContentLoaded", r, { once: true }));
+    dom = G.checkDom(readPage(), location.origin, status.assets);
+  }
+
+  const decision = G.decide(status, location.origin, local, dom);
   if (decision.reason === "warn") showBanner(config, status.status === "warn");
-  if (!decision.block) return allow();
+  if (!decision.block) {
+    allow();
+    if (dom && dom.ok) watchLater(); // a drainer can also be added after load
+    return;
+  }
   tell({ block: true });
   showOverlay(decision.reason, G.safeSuspects(status), config, allow);
+
+  /** Every <script> and every stylesheet or preload link the page holds right now. */
+  function readPage() {
+    const scripts = Array.from(document.scripts, (s) => ({ src: s.getAttribute("src") ? s.src : null, type: s.type, code: s.getAttribute("src") ? "" : s.textContent }));
+    const styles = Array.from(document.querySelectorAll('link[rel~="stylesheet"][href], link[rel~="modulepreload"][href], link[rel~="preload"][as="script"][href]'), (l) => l.href);
+    return { scripts, styles };
+  }
+
+  /** Re-checks when scripts or links are added later; the first one that is not approved blocks signing. */
+  function watchLater() {
+    let blocked = false;
+    const obs = new MutationObserver((records) => {
+      if (blocked) return;
+      const added = records.some((r) => Array.from(r.addedNodes).some((n) => n.nodeName === "SCRIPT" || n.nodeName === "LINK"));
+      if (!added) return;
+      const later = G.checkDom(readPage(), location.origin, status.assets);
+      if (later && !later.ok) {
+        blocked = true;
+        obs.disconnect();
+        tell({ block: true });
+        showOverlay("dom", G.safeSuspects(status), config, allow);
+      }
+    });
+    obs.observe(document.documentElement, { childList: true, subtree: true });
+  }
 
   // A small bar at the top for an open alert on a page that matches its approved release. Signing is not blocked.
   function showBanner(cfg, matches) {
