@@ -224,7 +224,7 @@ hashfront init --site https://app.example.org --maintainers 0xM1,0xM2,0xM3 \
 | Suite | Count | Covers |
 |---|---|---|
 | `forge test` | 53 (41 without the fork tests) | gate lifecycle, policy, fuzzing, manifest compatibility with the CLI, alerts, plus X Layer fork tests (contract holder on the real SiteRegistry, real TapeSend hub, the live circuit #4 evaluated by an unrelated address, a second gate on #4, one alert delivered to a second project's inbox) |
-| unit (`npm test`) | 242 | circuit truth table, Merkle and manifest, preflight, keystore, init input, template guards; watcher compare, CDN and adversarial cases, DNS, certificate, CT, registry and scan signals, suspects, incident state machine, metrics report; OKX client and latency ring; web handlers and revoke logic; Guard request filter, verdict logic and DOM check |
+| unit (`npm test`) | 249 | circuit truth table, Merkle and manifest, preflight, keystore, init input, template guards; watcher compare, CDN and adversarial cases, DNS, certificate, CT, registry and scan signals, suspects, incident state machine, metrics report; OKX client and latency ring; web handlers and revoke logic; Guard request filter, verdict logic and DOM check |
 | end-to-end | CLI suites, watcher 7, web 15, Guard 11 (web and Guard also run in CI) | CLI on anvil and on a fork (`init`, Action sequence, demo release), watcher MATCH→MISMATCH, one alert per incident and the attacker address from a hijack build, Playwright on the status, approve and badge pages including suspects and revoke-all against a real anvil allowance, and the real extension loaded in Edge against the good and hijack builds, a cloaking host and a script added after load |
 
 ## Security model and limits
@@ -234,6 +234,7 @@ hashfront init --site https://app.example.org --maintainers 0xM1,0xM2,0xM3 \
   - **Reporter (watcher):** it can raise a false alarm or a false all-clear, never send users anywhere. A stolen reporter key can raise a warning banner, never block signing on a matching site: the Guard blocks only when the status server sees a mismatch now, or its own check of the page fails.
   - **One maintainer:** it can freeze or cancel, but not ship a release alone.
 - **Rotation:** two maintainers can replace the third, the uploader or the reporter. All three can migrate the site to a new gate.
+- **Rate limit:** `/api/approvals` and `/api/tx-scan` are limited to 30 requests a minute per IP (`RATE_LIMIT_PER_MIN`; the IP comes from Vercel's `x-real-ip` header). The count is held per server instance, so it stops a single script, not a distributed one. A Vercel Firewall rule can add a global limit (`docs/PLAN-f11.md` §5).
 - **What the watcher can't do:** it sees one vantage point and needs the release manifests. "No open alert" means no alert was reported; it is not a live check, and a stopped watcher looks the same. A Cloudflare-modified page is reported as `CDN_MODIFIED` to the team and never shown as safe.
 - **Trust assumptions:** TapeOut and DeWEB contracts are upgradeable by their operators, and the verified link depends on the tapekit.org gateway (or any TapeKit-compatible client) to render.
 

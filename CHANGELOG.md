@@ -9,6 +9,7 @@ Hashfront for X Layer TapeOut Accelerate. Dates are 2026. This is written for th
 
 ### Added
 - **Daily OKX probe in CI** (`.github/workflows/okx-probe.yml`): runs `scripts/okx-probe.ts` read-only once a day, only when the repo has the OKX secrets.
+- **Rate limit on the OKX-backed API (F11).** `/api/approvals` and `/api/tx-scan` answer 429 with `retry-after` above 30 requests a minute per IP (`RATE_LIMIT_PER_MIN`, `0` turns it off). The limiter is held in memory per instance, with a bounded key map; bad input is refused before it counts.
 
 ## Unreleased (Phase 9, Nov 25-26)
 

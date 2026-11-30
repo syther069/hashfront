@@ -320,7 +320,7 @@ The official criteria and the FAQ say that judges score "the potential to expand
 | F8 | Real maintainers ⛓ | user + Claude | todo |
 | F9 | Domain decision ⛓ | user | decided Nov 30: no domain (`docs/f9-no-domain`). Pitch is "frontend integrity: a taken-over host or domain serving a changed app"; README hero, AGENTS, demo script and grant request updated; the hosting-compromise disclaimer stays |
 | F10 | Guard for any listed site | Claude | done (`feat/f10-guard-sites`): `config.js` holds a list of sites, `bg.js` picks the feed by the page's origin, the popup reads the active tab, `npm run guard:manifest` writes the list into `manifest.json` (unit test keeps them in sync); no store submission |
-| F11 | Rate limit API | Claude + user | todo |
+| F11 | Rate limit API | Claude + user | done (`fix/f11-rate-limit`): per-IP fixed-window limiter in `apps/web/api/_ratelimit.ts` (30/min, `RATE_LIMIT_PER_MIN`), 429 + `retry-after` on `/api/approvals` and `/api/tx-scan`, per instance only; the Firewall rule is the user's optional step |
 | F12 | Always-on watcher | user choice | todo |
 | F13 | Why a circuit | Claude | todo |
 | F14 | Demo video ⛓ | user + Claude | Dec 4 |

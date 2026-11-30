@@ -7,6 +7,7 @@ import { encodeFunctionData, parseAbi } from "viem";
 import { OkxClient } from "@hashfront/okx/client";
 import { getApprovals, getPrice, getStatus, postTxScan, type Deps } from "../api/_handlers.ts";
 import { siteStatusOf, suspectsLoaderFromEnv } from "../api/_site.ts";
+import { createLimiter } from "../api/_ratelimit.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const fixture = async (name: string) => JSON.parse(await readFile(path.join(here, "../../../packages/okx/test/fixtures", `${name}.json`), "utf8")) as unknown;
@@ -130,4 +131,33 @@ test("approvals: a suspects lookup that never answers cannot hold the approvals 
   assert.equal(res.status, 200);
   assert.ok(Date.now() - started < 1_000, "answered without waiting for the lookup");
   assert.ok((await res.json()).approvals.length > 0);
+});
+
+test("approvals: over the per-IP limit is a 429 with retry-after and no-store; a 400 does not use the bucket", async () => {
+  const live = await fixture("approvals");
+  const { d } = deps(live, { ALLOWED_SPENDERS: ROUTER });
+  const limited = { ...d, limit: createLimiter({ limit: 2, windowMs: 60_000 }) };
+  const ask = (address: string, ip = "203.0.113.7") => getApprovals(new Request(`https://s/api/approvals?address=${address}`, { headers: { "x-real-ip": ip } }), limited);
+  assert.equal((await ask("0xnope")).status, 400, "bad input is refused first");
+  assert.equal((await ask(USER)).status, 200);
+  assert.equal((await ask(USER)).status, 200, "the 400 did not count");
+  const over = await ask(USER);
+  assert.equal(over.status, 429);
+  assert.match(over.headers.get("retry-after") ?? "", /^\d+$/);
+  assert.ok(Number(over.headers.get("retry-after")) >= 1 && Number(over.headers.get("retry-after")) <= 60);
+  assert.equal(over.headers.get("cache-control"), "no-store");
+  assert.match((await over.json()).error, /too many requests/);
+  assert.equal((await ask(USER, "198.51.100.9")).status, 200, "another IP has its own bucket");
+});
+
+test("tx-scan: the 3rd scan from one IP is a 429; invalid bodies are refused before the limit", async () => {
+  const { d } = deps(await fixture("tx-scan"), { HASHFRONT_GATE: GATE });
+  const limited = { ...d, limit: createLimiter({ limit: 2, windowMs: 60_000 }) };
+  const scan = (body: unknown) => postTxScan(new Request("https://s/api/tx-scan", { method: "POST", body: JSON.stringify(body), headers: { "x-forwarded-for": "203.0.113.7, 10.0.0.1" } }), limited);
+  assert.equal((await scan({ from: USER, to: ROUTER, data: approveData })).status, 400);
+  assert.equal((await scan({ from: USER, to: GATE, data: approveData })).status, 200);
+  assert.equal((await scan({ from: USER, to: GATE, data: approveData })).status, 200);
+  const over = await scan({ from: USER, to: GATE, data: approveData });
+  assert.equal(over.status, 429);
+  assert.ok(over.headers.get("retry-after"));
 });
