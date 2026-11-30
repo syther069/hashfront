@@ -324,7 +324,7 @@ The official criteria and the FAQ say that judges score "the potential to expand
 | F12 | Always-on watcher | user choice | todo |
 | F13 | Why a circuit | Claude | todo |
 | F14 | Demo video ⛓ | user + Claude | Dec 4 |
-| F15 | Lean (guardian removal, OKX probe) | Claude, ask first | todo |
+| F15 | Lean (guardian removal, OKX probe) | Claude | done (`chore/f15-lean`): guardian code, `DemoVault`, flags and tests removed (user asked Nov 30); README keeps one line on why; daily read-only OKX probe workflow, runs only with the repo's OKX secrets |
 | F16 | Final pass and submit | Claude + user | Dec 5–6 |
 
 **Time:** about 30 h of Claude work plus the user's outreach. It fits by Dec 6 at about 4–5 h a day.

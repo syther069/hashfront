@@ -1,4 +1,4 @@
-// Sending a signed transaction through the OKX Onchain Gateway, shared by the onchain alert and the guardian pause.
+// Sending a signed transaction through the OKX Onchain Gateway, used by the onchain alert.
 import { concatHex, keccak256, type Address, type Hex } from "viem";
 import { builderDataSuffix, type Context } from "@hashfront/cli/context";
 import type { OkxClient } from "@hashfront/okx/client";

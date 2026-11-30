@@ -38,7 +38,7 @@ npm run build -w apps/web                     # status/approve web app + badge (
 npm test -w apps/web && npm run test:e2e -w apps/web  # unit tests; Playwright on installed Edge against local anvil
 npm run test:e2e -w packages/watcher          # watcher on a fork: MATCH/MISMATCH, then one alert per incident (mock Telegram + forked TapeSend hub)
 npm test -w apps/guard && npm run test:e2e -w apps/guard  # Guard: unit tests; the real extension loaded in Edge against local good and hijack builds
-npm run test:e2e -w packages/watcher  # includes guardian.e2e.ts: DemoVault paused once per incident on a fork; the guardian flags are refused on mainnet
+npm run test:e2e -w packages/watcher
 pwsh scripts/deploy-status.ps1 -NoDeploy  # build the status page with the gate baked in and check it (drop -NoDeploy to deploy)
 node scripts/vercel-build.mjs                  # what Vercel runs on every push to main (gate baked in, static site to public/)
 npm run pack:guard                            # dist/hashfront-guard.zip (what the GitHub Release carries)

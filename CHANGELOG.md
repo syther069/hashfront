@@ -2,6 +2,14 @@
 
 Hashfront for X Layer TapeOut Accelerate. Dates are 2026. This is written for the v1.0.0 release notes; nothing here is claimed that is not in the repository and tested.
 
+## Unreleased (fixes, Nov 30)
+
+### Removed
+- **Guardian pause (C2).** `DemoVault`, `--guardian-call` / `--guardian-account` and their tests. It was fork-only and never deployed; a false positive pausing a live protocol is a liability, so Hashfront only warns and blocks signing.
+
+### Added
+- **Daily OKX probe in CI** (`.github/workflows/okx-probe.yml`): runs `scripts/okx-probe.ts` read-only once a day, only when the repo has the OKX secrets.
+
 ## Unreleased (Phase 9, Nov 25-26)
 
 ### Added
