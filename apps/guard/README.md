@@ -7,7 +7,9 @@ A Manifest V3 browser extension (Chrome, Edge, Brave) that stops a wallet signat
 - Reads `GET /api/status` of the protected protocol (cached 20 s). The feed says `ok`, `warn`, `alert` or `unknown`, plus the approved hash of `index.html`. `alert` means the status server sees the host serving a mismatch right now; `warn` means an onchain alert is open but the host serves the approved release.
 - On `warn`, it shows a small bar at the top ("An alert is open for this site; the page currently matches its approved release") and blocks nothing, unless its own hash check of the page fails. The same bar shows when an alert is open and the feed is `unknown` (the server could not verify the site), so making the server's fetch fail does not silence the Guard. So a stale alert, or a false one sent with a stolen reporter key, can warn users but never lock them out of the real site.
 - On `alert`, it shows a full-page warning with the verified-copy link and the suspected attacker addresses, and rejects `eth_sendTransaction`, `eth_signTypedData*`, `personal_sign`, `eth_sign` and `wallet_sendCalls` with error 4001 (user rejected). Reads such as `eth_chainId` still work.
-- It also hashes the page this browser actually receives and compares it with the approved hash, so a watcher that was shown a clean page does not decide for the user.
+- It checks the page on its own, so a watcher or status server that was shown a clean page does not decide for the user:
+  - **DOM check:** every `<script>` and every stylesheet or preload link on the page must be a file of the approved release (the feed's `assets` list). A file that is not in the release, a file from another origin, a `data:` or `blob:` script, or an inline script with code blocks signing. It reads the page the user is looking at, so a host that answers the Guard's own request with the approved page (cloaking) is still caught. Scripts or links added after load are checked too, and the first one that is not approved blocks signing from then on.
+  - **Hash check:** it fetches `index.html` again and compares its sha256 with the approved one. That second request can be cloaked, so it is only a second signal.
 - "I understand the risk" lifts the block for that page, with a real click only.
 
 ## Limits (read these)
@@ -16,6 +18,7 @@ A Manifest V3 browser extension (Chrome, Edge, Brave) that stops a wallet signat
 - It defends against generic drainers. An attacker who builds a page to beat the Guard (for example by unwrapping the provider, or using a wallet that bypasses `window.ethereum`, `window.okxwallet` and EIP-6963) is not stopped.
 - If the feed is down or unclear, it never blocks (fail open). A feed that says `unknown` (host behind, CDN changes) disables the hash check to avoid false alarms.
 - Legacy `send` and `sendAsync` provider methods are not wrapped.
+- The DOM check needs a build without inline scripts (the Vite default). Code a page loads with `import()` or `eval`, without a new `<script>` or `<link>`, is not seen, and neither are changed bytes in a file with an approved name (the file names are content-hashed, and the status server checks the bytes). Files that other browser extensions (wallets) add from their own `chrome-extension://` origin are ignored; an inline script another extension leaves on the page would cause a block, which "I understand the risk" lifts.
 - The two content scripts hand a secret to each other at start. This works whichever script the browser runs first (tested both orders in Edge); other browsers are untested.
 
 ## Install (unpacked)
@@ -28,6 +31,6 @@ It is not on the Chrome Web Store. The watched site and the feed are set in `man
 ## Tests
 
 ```bash
-npm test -w apps/guard          # request filter, verdict logic, hash
+npm test -w apps/guard          # request filter, verdict logic, DOM check, hash
 npm run test:e2e -w apps/guard  # loads the real extension in Edge/Chrome against local good and hijack builds
 ```

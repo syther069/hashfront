@@ -18,14 +18,17 @@
    *   "warn" never blocks: an onchain alert is open but the server sees the approved release, so the page shows a
    *   banner only. A stale or false alert (a stolen reporter key) can warn users, never lock them out of the real site.
    */
-  function decide(status, origin, localRootHash) {
+  function decide(status, origin, localRootHash, dom) {
     if (!status || typeof status !== "object" || typeof status.site !== "string") return { block: false, reason: "unknown" };
     if (status.site !== origin) return { block: false, reason: "other-site" };
     if (status.status === "alert") return { block: true, reason: "alert" };
-    // Our own hash check only counts when the server saw a clean match (ok, or warn: an alert is open but the site
+    // Our own checks only count when the server saw a clean match (ok, or warn: an alert is open but the site
     // matches). While the host is merely behind a release or a CDN, the two legitimately differ and blocking would
     // be a false alarm.
     const matched = status.status === "ok" || status.status === "warn";
+    // The DOM check looks at what this page actually loads, so a host that answers the Guard's own fetch with the
+    // approved page (cloaking) is still caught.
+    if (matched && dom && dom.ok === false) return { block: true, reason: "dom" };
     if (matched && typeof status.rootHash === "string" && status.rootHash && localRootHash && localRootHash !== status.rootHash.toLowerCase()) {
       return { block: true, reason: "hash" };
     }
@@ -41,7 +44,53 @@
     return list.filter((a) => typeof a === "string" && /^0x[0-9a-fA-F]{40}$/.test(a)).slice(0, 5);
   }
 
-  const api = { sha256Hex, decide, safeSuspects };
+  /**
+   * Checks the code and styles this page loads against the files of the approved release.
+   * @param page {{scripts: {src: string|null, code: string}[], styles: string[]}} what the page holds: every <script>
+   *   (src, or its inline text) and every href of <link rel=stylesheet|modulepreload|preload>
+   * @param origin location.origin of the page
+   * @param assets the feed's approved files, {path: sha256}
+   * @returns {{ok: boolean, unknown: string[]}} or null when the feed lists no files (nothing to compare with)
+   *
+   * Not approved: a same-origin file whose path is not in the release, any file from another origin, a data: or blob:
+   * script, and an inline script with code (the approved builds have none; Vite emits none). Non-executable script
+   * types (JSON, import maps) are ignored.
+   */
+  function checkDom(page, origin, assets) {
+    if (!assets || typeof assets !== "object" || Object.keys(assets).length === 0) return null;
+    const unknown = [];
+    // other browser extensions (wallets) add their own files to pages; those are not the site's
+    const EXTENSION = /^(chrome|moz|safari-web)-extension:$/;
+    const fileOk = (ref) => {
+      let u;
+      try {
+        u = new URL(ref, origin + "/");
+      } catch {
+        return false;
+      }
+      if (EXTENSION.test(u.protocol)) return true;
+      if (u.origin !== origin) return false;
+      let p;
+      try {
+        p = decodeURIComponent(u.pathname).replace(/^\/+/, "");
+      } catch {
+        return false;
+      }
+      return Object.prototype.hasOwnProperty.call(assets, p);
+    };
+    for (const s of (page && page.scripts) || []) {
+      if (s.type && !/^(module|text\/javascript|application\/javascript)$/i.test(s.type)) continue;
+      if (s.src) {
+        if (!fileOk(s.src)) unknown.push(s.src);
+      } else if (typeof s.code === "string" && s.code.trim()) {
+        unknown.push("inline script");
+      }
+    }
+    for (const href of (page && page.styles) || []) if (!fileOk(href)) unknown.push(href);
+    return { ok: unknown.length === 0, unknown: unknown.slice(0, 10) };
+  }
+
+  const api = { sha256Hex, decide, safeSuspects, checkDom };
   root.HashfrontGuard = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

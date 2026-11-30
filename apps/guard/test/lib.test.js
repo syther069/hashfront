@@ -49,3 +49,47 @@ test("suspects from the feed are shown only when they look like addresses, at mo
   assert.deepEqual(safeSuspects({ suspects: [a, "<img src=x>", "0x123", 7, a, a, a, a, a] }), [a, a, a, a, a]);
   assert.deepEqual(safeSuspects(null), []);
 });
+
+const { checkDom } = require("../lib.js");
+const ASSETS = { "index.html": ROOT, "assets/index-A.js": ROOT, "assets/index-B.css": ROOT };
+const page = (scripts, styles = []) => ({ scripts, styles });
+
+test("checkDom: the approved build's own script and stylesheet pass, relative or absolute", () => {
+  assert.deepEqual(checkDom(page([{ src: `${SITE}/assets/index-A.js`, type: "module" }], [`${SITE}/assets/index-B.css`]), SITE, ASSETS), { ok: true, unknown: [] });
+  assert.equal(checkDom(page([{ src: "./assets/index-A.js?v=1#x", type: "module" }]), SITE, ASSETS).ok, true);
+});
+
+test("checkDom: a script that is not in the release blocks, whatever the page's own HTML hash said", () => {
+  const r = checkDom(page([{ src: `${SITE}/assets/index-EVIL.js`, type: "module" }]), SITE, ASSETS);
+  assert.deepEqual(r, { ok: false, unknown: [`${SITE}/assets/index-EVIL.js`] });
+  assert.deepEqual(decide(ok, SITE, ROOT, r), { block: true, reason: "dom" });
+});
+
+test("checkDom: a script or stylesheet from another origin, a data: script and inline code are not approved", () => {
+  assert.equal(checkDom(page([{ src: "https://cdn.evil.example/d.js" }]), SITE, ASSETS).ok, false);
+  assert.equal(checkDom(page([], ["https://cdn.evil.example/x.css"]), SITE, ASSETS).ok, false);
+  assert.equal(checkDom(page([{ src: "data:text/javascript,alert(1)" }]), SITE, ASSETS).ok, false);
+  assert.deepEqual(checkDom(page([{ src: null, code: "fetch('/x')" }]), SITE, ASSETS).unknown, ["inline script"]);
+});
+
+test("checkDom: files of other browser extensions, empty inline tags and data blocks are ignored", () => {
+  const r = checkDom(
+    page([
+      { src: "chrome-extension://abc/inpage.js" },
+      { src: null, code: "  " },
+      { src: null, type: "application/json", code: '{"a":1}' },
+      { src: null, type: "importmap", code: "{}" },
+    ]),
+    SITE,
+    ASSETS,
+  );
+  assert.deepEqual(r, { ok: true, unknown: [] });
+});
+
+test("checkDom: a feed without a file list checks nothing, and the DOM check only counts on a matching feed", () => {
+  assert.equal(checkDom(page([{ src: "https://cdn.evil.example/d.js" }]), SITE, {}), null);
+  assert.equal(checkDom(page([]), SITE, undefined), null);
+  const bad = { ok: false, unknown: ["x"] };
+  assert.equal(decide({ ...ok, status: "unknown" }, SITE, null, bad).block, false);
+  assert.deepEqual(decide({ ...ok, status: "warn" }, SITE, null, bad), { block: true, reason: "dom" });
+});

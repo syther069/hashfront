@@ -25,12 +25,14 @@ let server, base, tmp, userData, context, extDir;
 let serving = "dist"; // which demo build the "normal host" serves right now
 let feed = { mode: "ok" }; // what /api/status answers
 let goodRoot;
+let goodAssets = {}; // the approved file list, as /api/status reports it: {path: sha256} of the good build
+let cloak = false; // when true, the host answers the Guard's own fetch (not a page load) with the good page
 
 const sha = (b) => `0x${createHash("sha256").update(b).digest("hex")}`;
 
 async function statusBody() {
   const root = goodRoot;
-  const common = { site: base.replace(/\/$/, ""), liveRelease: 2, rootHash: root, assets: {}, suspects: ["0xBAd0000000000000000000000000000000000Bad"], checkedAt: new Date().toISOString() };
+  const common = { site: base.replace(/\/$/, ""), liveRelease: 2, rootHash: root, assets: goodAssets, suspects: ["0xBAd0000000000000000000000000000000000Bad"], checkedAt: new Date().toISOString() };
   if (feed.mode === "alert") return { ...common, status: "alert", alertOpen: true };
   if (feed.mode === "warn") return { ...common, status: "warn", alertOpen: true, suspects: [] };
   return { ...common, status: "ok", alertOpen: false, suspects: [] };
@@ -38,6 +40,11 @@ async function statusBody() {
 
 before(async () => {
   goodRoot = sha(await readFile(path.join(demo, "dist/index.html")));
+  for (const e of await readdir(path.join(demo, "dist"), { recursive: true, withFileTypes: true })) {
+    if (!e.isFile()) continue;
+    const full = path.join(e.parentPath ?? e.path, e.name);
+    goodAssets[path.relative(path.join(demo, "dist"), full).split(path.sep).join("/")] = sha(await readFile(full));
+  }
   server = createServer(async (req, res) => {
     const p = decodeURIComponent(new URL(req.url ?? "/", "http://x").pathname);
     if (p === "/api/status") {
@@ -45,7 +52,9 @@ before(async () => {
       return void res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" }).end(JSON.stringify(await statusBody()));
     }
     try {
-      const file = path.join(demo, serving, p === "/" ? "index.html" : p);
+      // a cloaking host: page loads get the current build, a script's fetch() of the page gets the approved one
+      const dir = cloak && req.headers["sec-fetch-dest"] === "empty" ? "dist" : serving;
+      const file = path.join(demo, dir, p === "/" ? "index.html" : p);
       const body = await readFile(file);
       res.writeHead(200, { "content-type": TYPES[path.extname(file)] ?? "application/octet-stream", "cache-control": "no-store" }).end(body);
     } catch {
@@ -153,6 +162,36 @@ test("the independent hash check blocks a hijacked page even when the feed says 
   serving = "dist-hijack";
   feed = { mode: "ok" };
   const page = await open();
+  assert.equal(await page.locator("hashfront-guard").count(), 1);
+  assert.equal(await sign(page), "rejected:4001");
+  await page.close();
+});
+
+test("a cloaking host that answers the Guard's own fetch with the approved page is still caught by the DOM check", async () => {
+  serving = "dist-hijack";
+  feed = { mode: "ok" };
+  cloak = true;
+  try {
+    const page = await open();
+    assert.equal(await page.locator("hashfront-guard").count(), 1);
+    assert.equal(await sign(page), "rejected:4001");
+    await page.close();
+  } finally {
+    cloak = false;
+  }
+});
+
+test("a script added after load that is not in the release blocks signing from then on", async () => {
+  serving = "dist";
+  feed = { mode: "ok" };
+  const page = await open();
+  assert.equal(await page.locator("hashfront-guard").count(), 0);
+  await page.evaluate(() => {
+    const s = document.createElement("script");
+    s.src = "/assets/drainer.js";
+    document.head.append(s);
+  });
+  await page.waitForTimeout(300);
   assert.equal(await page.locator("hashfront-guard").count(), 1);
   assert.equal(await sign(page), "rejected:4001");
   await page.close();

@@ -313,7 +313,7 @@ The official criteria and the FAQ say that judges score "the potential to expand
 | F1 | README matches evidence | Claude | done (PR `docs/f1-readme-truth`); found the E2 alert went via RPC, not the Gateway |
 | F2 | Reporter top-up | user | done: the watcher log shows 0.00527 OKB (Nov 28, 15:51 UTC) |
 | F3 | Hygiene, merge author name | Claude + user | scratch file removed (PR `chore/f3-hygiene`); merge-author name: user to choose |
-| F4 | Guard DOM check (anti-cloaking) | Claude | todo |
+| F4 | Guard DOM check (anti-cloaking) | Claude | done (`fix/f4-guard-dom-check`): `checkDom` in `apps/guard/lib.js` checks every script and stylesheet the page loads against the feed's `assets`, and scripts added after load; e2e covers a cloaking host and a late script (11/11 in Edge) |
 | F5 | Alert can't lock out users | Claude | done (`fix/f5-alert-not-lockout`): feed `warn` + `alertOpen`, Guard banner, status page amber; Guard e2e uses a mocked feed, the server rule is unit-tested |
 | F6 | CT key or honest wording | Claude + user | done (`fix/f6-ct-key`): the 403s were CertSpotter refusing `vercel.app` (`not_allowed_by_plan`), not a rate limit; the watcher now asks for the host (live: `source: certspotter`, seen 0, blind on the shared wildcard cert). Key support and the 30 min rate-limit pause stay. Real CT needs F9 (own domain). |
 | F7 | Users, one adopter, go-to-market | user + Claude | todo |
