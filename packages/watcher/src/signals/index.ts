@@ -60,7 +60,7 @@ export interface SignalsReport {
   cert?: { info?: CertInfo; error?: string; findings: CertFinding[]; level: Level };
   scan?: { result: ScanResult; cachedAt: string; level: Level };
   /** a failed lookup is reported as `error` and never raises the level: CT is an early warning, not a gate */
-  ct?: { source?: string; seen?: number; error?: string; findings: CtFinding[]; level: Level };
+  ct?: { source?: string; domain?: string; seen?: number; error?: string; findings: CtFinding[]; level: Level };
   /** like CT, a failed lookup is reported as `errors` and never raises the level */
   registry?: { errors: string[]; findings: RegistryFinding[]; dnssec?: { ds: boolean; validated: boolean }; level: Level };
 }
@@ -147,7 +147,7 @@ export async function checkSignals(site: URL, mayRecord: boolean, cfg: SignalCon
     wantScan ? cachedScan(host, cfg, deps.runScan ?? scanner().run, now) : undefined,
     wantCt
       ? domainP
-          .then((domain) => cachedCt(domain, baseline?.ct, cfg, deps.ctFetch, now))
+          .then((domain) => cachedCt(domain, host, baseline?.ct, cfg, deps.ctFetch, now))
           .then((fetch): CtOutcome => ({ fetch }), (err: unknown): CtOutcome => ({ error: errorText(err) }))
       : undefined,
     wantRegistry ? domainP.then((domain) => cachedRegistry(domain, cfg, deps.registryFetch, now)) : undefined,
@@ -167,7 +167,7 @@ export async function checkSignals(site: URL, mayRecord: boolean, cfg: SignalCon
   if (ct) {
     const findings = ct.fetch && baseline?.ct ? judgeCt(newIssuances(ct.fetch, baseline.ct, host), baseline.ct) : [];
     report.ct = {
-      ...(ct.fetch ? { source: ct.fetch.source, seen: ct.fetch.issuances.length } : {}),
+      ...(ct.fetch ? { source: ct.fetch.source, ...(ct.fetch.domain ? { domain: ct.fetch.domain } : {}), seen: ct.fetch.issuances.length } : {}),
       ...(ct.error ? { error: ct.error } : {}),
       findings,
       level: ct.error ? "info" : worst(findings.map((f) => f.severity)),
@@ -286,7 +286,7 @@ function ctBaselineOf(f: CtFetch | undefined, host: string): { ct: CtBaseline } 
   return b ? { ct: b } : {};
 }
 
-async function cachedCt(domain: string, base: CtBaseline | undefined, cfg: SignalConfig, fetchFn: FetchLike | undefined, now: () => number): Promise<CtFetch> {
+async function cachedCt(domain: string, host: string, base: CtBaseline | undefined, cfg: SignalConfig, fetchFn: FetchLike | undefined, now: () => number): Promise<CtFetch> {
   const key = `${domain}|${base?.source ?? ""}:${base?.lastId ?? ""}`;
   const hit = ctCache.get(key);
   if (hit && now() - hit.at < (cfg.ctIntervalMs ?? 600_000)) return hit.fetch;
@@ -294,7 +294,7 @@ async function cachedCt(domain: string, base: CtBaseline | undefined, cfg: Signa
   if (failed && now() < failed.until) throw new Error(failed.error);
   const pause = cfg.ctLimitPauseMs ?? CT_LIMIT_PAUSE_MS;
   try {
-    const fetch = await fetchIssuances(domain, base && { source: base.source, id: base.lastId }, fetchFn, { apiKey: cfg.ctApiKey, skipCertSpotter: now() < certspotterPausedUntil });
+    const fetch = await fetchIssuances(domain, base && { source: base.source, id: base.lastId }, fetchFn, { apiKey: cfg.ctApiKey, skipCertSpotter: now() < certspotterPausedUntil, host });
     if (fetch.certspotterLimited) certspotterPausedUntil = now() + pause;
     ctCache.set(key, { at: now(), fetch });
     return fetch;

@@ -95,7 +95,7 @@ It prints one JSON line per check. `MATCH` means your domain serves the approved
 ## Limits to know before you start
 
 - The watcher checks from one network. It catches a changed site, not a hijacker who serves the real page to that one network only.
-- Certificate Transparency is best effort: in our 8 h run without an API key, the public CT APIs were unavailable in 72 % of checks.
+- Certificate Transparency only helps on a domain you own. On a shared host such as `*.vercel.app` or `*.github.io`, all sites share one wildcard certificate, so a new certificate for your site never shows up in CT.
 - The Hashfront Guard browser extension currently protects only the Hashfront demo site. A list of protected sites is planned (F10).
 - The contracts are not audited.
 

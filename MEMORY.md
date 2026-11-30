@@ -173,3 +173,8 @@ Durable facts and decisions for Hashfront. Update this file whenever something i
 - **Live drill (demo site):** hijack live 07:04:17 UTC, MISMATCH 07:04:31, alert 07:05:01 (Telegram ok; TapeSend tx `0xba9c1079…2bc6a`), restore 07:05:44, all clear 07:07:01 (tx `0xf27133a0…d668c`). Both TapeSend txs went **via rpc, not the OKX Gateway**: the watcher ran without OKX keys (no `with-okx.ps1`), so no OKX call and no order id in the whole run.
 - **Watcher signals:** the Certificate Transparency sources answered CertSpotter HTTP 403 and crt.sh HTTP 404, so the CT signal is `info` (unavailable) on most checks; it is not an alert.
 - **Watcher run:** a continuous stretch began 2026-11-27 07:02 UTC. Earlier stretch: 2026-11-26 12:35 to 17:06 UTC, then a 13 h 55 min gap (watcher stopped).
+
+## Nov 30: reporter top-up, CertSpotter and vercel.app
+
+- **Reporter balance:** 0.005271857942387689 OKB (checked with `cast balance`, Nov 30; topped up by the user before Nov 28 15:51 UTC).
+- **CertSpotter refuses `vercel.app`:** `domain=vercel.app` answers HTTP 403 `{"code":"not_allowed_by_plan"}` (not publicly registrable); `domain=hashswap-demo.vercel.app` answers 200 `[]`. The watcher's CT 403s were this, not a rate limit. Since F6 it falls back to the host. CT can't show a hijack on the shared `*.vercel.app` wildcard certificate.

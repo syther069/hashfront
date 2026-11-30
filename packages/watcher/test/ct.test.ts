@@ -238,3 +238,36 @@ test("CertSpotter 429 and crt.sh down: no CT lookup at all for 30 min (not the u
   await checkSignals(SITE, true, c);
   assert.equal(calls, 4, "both asked again after 30 min");
 });
+
+test("CertSpotter refuses a zone that is not publicly registrable (vercel.app): the watched host is asked instead", async () => {
+  const asked: string[] = [];
+  const f: FetchLike = async (url) => {
+    const u = new URL(url);
+    if (u.hostname === "crt.sh") return assert.fail("crt.sh must not be needed");
+    const d = u.searchParams.get("domain")!;
+    asked.push(d);
+    // the real answer recorded Nov 30, 2026 for domain=vercel.app
+    if (d === "vercel.app") return { ok: false, status: 403, json: async () => ({ code: "not_allowed_by_plan", message: "Cannot search vercel.app because it is not beneath an eTLD available for public registration" }) };
+    return reply([]);
+  };
+  const r = await fetchIssuances("vercel.app", undefined, f, { host: "hashswap-demo.vercel.app" });
+  assert.deepEqual(asked, ["vercel.app", "hashswap-demo.vercel.app"]);
+  assert.equal(r.source, "certspotter");
+  assert.equal(r.domain, "hashswap-demo.vercel.app");
+  assert.equal(r.certspotterLimited, undefined, "a refused zone is not a rate limit, so CertSpotter is not paused");
+});
+
+test("a plain 403 (rate limit, no code) is not retried with the host and still pauses CertSpotter", async () => {
+  const asked: string[] = [];
+  const crt = await fixture("crtsh-example-org.json");
+  const f: FetchLike = async (url) => {
+    const u = new URL(url);
+    if (u.hostname === "crt.sh") return reply(crt);
+    asked.push(u.searchParams.get("domain")!);
+    return { ok: false, status: 403, json: async () => ({}) };
+  };
+  const r = await fetchIssuances("example.org", undefined, f, { host: "app.example.org" });
+  assert.deepEqual(asked, ["example.org"]);
+  assert.equal(r.source, "crtsh");
+  assert.equal(r.certspotterLimited, true);
+});

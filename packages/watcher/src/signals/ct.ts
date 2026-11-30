@@ -18,6 +18,8 @@ export type CtSource = "certspotter" | "crtsh";
 
 export interface CtFetch {
   source: CtSource;
+  /** the name the log was asked about: the zone, or the watched host when CertSpotter refuses the zone */
+  domain?: string;
   issuances: Issuance[];
   /** the page limit was hit: the history is incomplete, so it cannot be recorded as a baseline */
   truncated: boolean;
@@ -30,6 +32,11 @@ export interface CtOptions {
   apiKey?: string | undefined;
   /** go straight to crt.sh (CertSpotter is paused after a rate limit) */
   skipCertSpotter?: boolean;
+  /**
+   * the watched host. CertSpotter refuses zones that are not publicly registrable (vercel.app, github.io and other
+   * private public-suffix entries: HTTP 403 "not_allowed_by_plan"); the host beneath them is then asked instead.
+   */
+  host?: string;
 }
 
 /** Thrown when both sources fail; `certspotterLimited` says CertSpotter refused with HTTP 403 or 429. */
@@ -107,12 +114,18 @@ const LIMITED = new Set([403, 429]);
 
 async function getJson(fetchFn: FetchLike, url: string, extra: Record<string, string> = {}): Promise<unknown> {
   const res = await fetchFn(url, { signal: AbortSignal.timeout(TIMEOUT_MS), headers: { accept: "application/json", "user-agent": "hashfront-watcher/0.1", ...extra } });
-  // only the host and the status go into the message: never the URL's query or a header
-  if (!res.ok) throw Object.assign(new Error(`${new URL(url).hostname} answered HTTP ${res.status}`), { status: res.status });
+  if (!res.ok) {
+    // the API's own error code (for example "not_allowed_by_plan"), kept only if it is a short plain word
+    const body = (await res.json().catch(() => undefined)) as { code?: unknown } | undefined;
+    const code = typeof body?.code === "string" && /^[a-z_]{1,40}$/.test(body.code) ? body.code : undefined;
+    // only the host, the status and that code go into the message: never the URL's query or a header
+    throw Object.assign(new Error(`${new URL(url).hostname} answered HTTP ${res.status}${code ? ` (${code})` : ""}`), { status: res.status, code });
+  }
   return res.json();
 }
 
-const limited = (err: unknown) => LIMITED.has(Number((err as { status?: unknown } | null)?.status));
+const notAllowed = (err: unknown) => (err as { code?: unknown } | null)?.code === "not_allowed_by_plan";
+const limited = (err: unknown) => LIMITED.has(Number((err as { status?: unknown } | null)?.status)) && !notAllowed(err);
 
 /**
  * Issuances for `domain` (a registrable domain; subdomains are included), newer than `after` when given.
@@ -122,23 +135,32 @@ const limited = (err: unknown) => LIMITED.has(Number((err as { status?: unknown 
 export async function fetchIssuances(domain: string, after: { source: CtSource; id: string } | undefined, fetchFn: FetchLike = fetch as FetchLike, opts: CtOptions = {}): Promise<CtFetch> {
   const key = opts.apiKey?.trim();
   const auth: Record<string, string> = key ? { authorization: `Bearer ${key}` } : {};
-  try {
-    if (opts.skipCertSpotter) throw new Error("CertSpotter paused after a rate limit");
+  const certspotter = async (name: string): Promise<CtFetch> => {
     const out: Issuance[] = [];
     let cursor = after?.source === "certspotter" ? after.id : undefined;
     for (let page = 0; page < MAX_PAGES; page++) {
       const url = new URL("https://api.certspotter.com/v1/issuances");
-      url.searchParams.set("domain", domain);
+      url.searchParams.set("domain", name);
       url.searchParams.set("include_subdomains", "true");
       url.searchParams.append("expand", "dns_names");
       url.searchParams.append("expand", "issuer");
       if (cursor) url.searchParams.set("after", cursor);
       const batch = fromCertSpotter(await getJson(fetchFn, url.href, auth));
       out.push(...batch);
-      if (!batch.length) return { source: "certspotter", issuances: out, truncated: false };
+      if (!batch.length) return { source: "certspotter", domain: name, issuances: out, truncated: false };
       cursor = batch[batch.length - 1]!.id;
     }
-    return { source: "certspotter", issuances: out, truncated: true };
+    return { source: "certspotter", domain: name, issuances: out, truncated: true };
+  };
+  try {
+    if (opts.skipCertSpotter) throw new Error("CertSpotter paused after a rate limit");
+    try {
+      return await certspotter(domain);
+    } catch (err) {
+      const host = opts.host?.toLowerCase();
+      if (!notAllowed(err) || !host || host === domain.toLowerCase()) throw err;
+      return await certspotter(host);
+    }
   } catch (primary) {
     const certspotterLimited = limited(primary);
     try {
