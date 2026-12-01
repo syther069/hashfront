@@ -6,9 +6,9 @@ self.HF_CONFIG = {
     {
       name: "HashSwap (Hashfront demo)",
       origin: "https://demo.hashfront.site",
-      statusUrl: "https://status.hashfront.site/api/status",
+      statusUrl: "https://hashfront.site/api/status",
       verifiedCopyUrl: "https://4-2-409.tapekit.org/",
-      statusPageUrl: "https://status.hashfront.site/",
+      statusPageUrl: "https://hashfront.site/",
     },
   ],
 };

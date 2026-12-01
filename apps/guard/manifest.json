@@ -6,7 +6,7 @@
   "permissions": [],
   "host_permissions": [
     "https://demo.hashfront.site/*",
-    "https://status.hashfront.site/*"
+    "https://hashfront.site/*"
   ],
   "background": {
     "service_worker": "bg.js"
