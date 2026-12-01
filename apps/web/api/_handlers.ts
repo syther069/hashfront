@@ -5,6 +5,7 @@ import { credentialsFromEnv, OkxClient, OkxError } from "@hashfront/okx/client";
 import { approvals, NATIVE_PRICE_ADDRESS, prices, txScanEvm } from "@hashfront/okx/endpoints";
 import { classifyPages, parseAllowed } from "@hashfront/okx/risk";
 import type { StatusReport, SuspectsReport } from "./_site.ts";
+import { clientIp, limitFromEnv, type Limiter } from "./_ratelimit.ts";
 
 export interface Deps {
   okx: OkxClient | undefined;
@@ -13,11 +14,13 @@ export interface Deps {
   suspects?: (() => Promise<SuspectsReport>) | undefined;
   /** how long approvals wait for the suspects lookup (default 3 s); a test knob */
   suspectsWaitMs?: number;
+  /** per-IP limit on the endpoints that spend the OKX quota (RATE_LIMIT_PER_MIN); absent means no limit */
+  limit?: Limiter | undefined;
 }
 
 export function depsFromEnv(env: Record<string, string | undefined> = process.env): Deps {
   const creds = credentialsFromEnv(env as NodeJS.ProcessEnv);
-  return { okx: creds ? new OkxClient(creds) : undefined, env };
+  return { okx: creds ? new OkxClient(creds) : undefined, env, limit: limitFromEnv(env) };
 }
 
 const json = (status: number, body: unknown, cache?: string) =>
@@ -28,6 +31,15 @@ const json = (status: number, body: unknown, cache?: string) =>
 
 const unavailable = (err?: unknown) =>
   json(503, { error: "OKX API unavailable", ...(err instanceof OkxError && err.code ? { okxCode: err.code } : {}) });
+
+/** 429 when this caller is over the limit, else undefined. Called only after input validation, so bad input is free. */
+function tooMany(req: Request, deps: Deps): Response | undefined {
+  const r = deps.limit?.check(clientIp(req));
+  if (!r || r.ok) return undefined;
+  const res = json(429, { error: "too many requests, try again in a minute" });
+  res.headers.set("retry-after", String(r.retryAfter));
+  return res;
+}
 
 const SUSPECTS_WAIT_MS = 3_000;
 
@@ -47,6 +59,8 @@ export function withTimeout<T>(p: Promise<T> | undefined, ms: number): Promise<T
 export async function getApprovals(req: Request, deps: Deps): Promise<Response> {
   const address = new URL(req.url).searchParams.get("address") ?? "";
   if (!isAddress(address, { strict: false })) return json(400, { error: "address must be a 0x-prefixed 20-byte address" });
+  const limited = tooMany(req, deps);
+  if (limited) return limited;
   if (!deps.okx) return unavailable();
   try {
     const pages = await approvals(deps.okx, getAddress(address));
@@ -96,6 +110,8 @@ export async function postTxScan(req: Request, deps: Deps): Promise<Response> {
   if (typeof data !== "string" || !/^0x[0-9a-fA-F]{8,}$/.test(data) || !ALLOWED_SELECTORS.has(data.slice(0, 10).toLowerCase() as Hex)) {
     return json(400, { error: "only approve, cancel and freeze calls are scanned" });
   }
+  const limited = tooMany(req, deps);
+  if (limited) return limited;
   if (!deps.okx) return unavailable();
   try {
     const r = await txScanEvm(deps.okx, { from: getAddress(from), to: getAddress(to), data });
