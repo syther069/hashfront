@@ -13,6 +13,7 @@ contracts/deployments/*.fork.json
 contracts/deployments/*.dryrun.json
 hashfront.json
 .watcher/
+.watcher-*/
 apps/*/dist-v*/
 /dist/
 /public/
