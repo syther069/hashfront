@@ -65,8 +65,11 @@ const FALLBACK: Record<1 | 2 | 3, { subject: string; body: string }> = {
   3: { subject: "Hashfront: all clear", body: "The usual website of this protocol matches the approved release again." },
 };
 
-/** Issuer and names come from a public log, so they are cut down to plain characters and a short length. */
-const plain = (v: string) => v.replace(/[^A-Za-z0-9 .*,'()-]/g, "").slice(0, 80);
+/**
+ * Issuer and names come from a public log, so they are cut down to plain characters and a short length. Dots are
+ * written as "[.]": a domain name is a link to Telegram, and sendTelegram refuses any text that holds one.
+ */
+const plain = (v: string) => v.replace(/[^A-Za-z0-9 .*,'()-]/g, "").slice(0, 80).replace(/\./g, "[.]");
 function ctNoticeText(findings: CtFinding[]): string | undefined {
   const f = findings.filter((x) => x.severity !== "info");
   if (!f.length) return undefined;
@@ -173,9 +176,9 @@ export function createDispatcher(cfg: AlertConfig) {
 
   return {
     channels,
-    /** Feeds one check through the state machine and delivers everything pending. Never throws for a failed send. */
     /** the reporter's gas at the last check (only when TapeSend alerts are on) */
     lastGas: undefined as GasStatus | undefined,
+    /** Feeds one check through the state machine and delivers everything pending. Never throws for a failed send. */
     async handle(r: CheckResult): Promise<Delivery[]> {
       state ??= await loadState(cfg.statePath);
       let reporterGasLow: boolean | undefined;
