@@ -8,7 +8,7 @@
 >
 > The minute is for a **changed website**. Certificate and registry changes (new certificate, nameservers, DNSSEC) are polled about every 10 minutes, so those alerts can take that long; DNS changes are checked on every pass.
 
-Live: [status page](https://hashfront.site) · [verified copy](https://4-2-409.tapekit.org/) · [protected demo site](https://demo.hashfront.site)
+Live: [status page](https://hashfront.site/status/) · [verified copy](https://4-2-409.tapekit.org/) · [protected demo site](https://demo.hashfront.site)
 
 Every frontend release is approved by maintainers through a **TapeOut policy circuit on X Layer**. It is stored byte for byte on **DeWEB**, and a watcher compares the normal website with that onchain release around the clock. When the two differ, alerts go out over **TapeSend** (on chain) and Telegram, and users open the verified copy instead.
 
@@ -82,7 +82,7 @@ TapeSend is an onchain record delivered to subscribed TapeSend identities. It is
 
 | | |
 |---|---|
-| **Status page** | https://hashfront.site: live release, open alerts, and the full release policy, all read from chain in your browser |
+| **Status page** | https://hashfront.site/status/: live release, open alerts, and the full release policy, all read from chain in your browser |
 | **Verified copy** (pin this) | https://4-2-409.tapekit.org/: HashSwap v1 served from chain by DeWEB; no server can change it |
 | **Protected demo site** | https://demo.hashfront.site: "HashSwap", the normal website the watcher checks (release v2 live) |
 | **ReleaseGate** | [`0xAF96CA14DB35420BF46b6Ab8feB513306B7D80F6`](https://www.oklink.com/xlayer/address/0xAF96CA14DB35420BF46b6Ab8feB513306B7D80F6) |

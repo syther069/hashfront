@@ -16,6 +16,6 @@
   "reporter": "0xeC8b730F7E9F69e53FE257473c4809Ef93dc46de",
   "timelockSeconds": 600,
   "deployedAt": "2026-11-20T08:41:56.574Z",
-  "statusPage": "https://hashfront.site/",
+  "statusPage": "https://hashfront.site/status/",
   "builderCode": "15ld85k6825od6yr"
 }
