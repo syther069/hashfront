@@ -55,7 +55,7 @@ function Shell({ target, children }: { target?: Target; children: React.ReactNod
         Skip to content
       </a>
       <header className="top">
-        <a className="brand" href={target ? linkFor(target, "#/") : "#/"} aria-label="Hashfront, status page">
+        <a className="brand" href="/landing/" aria-label="Hashfront, home page">
           <Logo />
           <span className="wordmark">
             hash<span>front</span>
