@@ -222,7 +222,7 @@ Then:
 - `apps/landing` builds; all 7 sections are there in order with real screens; every claim links to its source.
 - The contrast test passes; reduced motion works; mobile works.
 - One commit on `feat/landing`, authored by `syther069`, with no attribution.
-- `docs/PLAN-fixes.md` gets one row, "Landing page", and README gets a "Website" link once it is deployed.
+- `docs/internal/PLAN-fixes.md` gets one row, "Landing page", and README gets a "Website" link once it is deployed.
 - Nothing is deployed or pushed until the user says yes.
 - **The final message, in Hinglish, tells the user:**
   1. the packages added

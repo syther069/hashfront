@@ -1,6 +1,6 @@
 ---
 name: Task
-about: One task from docs/PLAN-10of10.md
+about: One task from docs/internal/PLAN-10of10.md
 labels: phase-9
 ---
 

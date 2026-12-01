@@ -2,7 +2,7 @@
 <!-- What changed, in one or two sentences. -->
 
 ## Why
-<!-- Link the plan ID from docs/PLAN-10of10.md (for example A1) and say Closes #N if an issue exists. -->
+<!-- Link the plan ID from docs/internal/PLAN-10of10.md (for example A1) and say Closes #N if an issue exists. -->
 
 ## Verified
 <!-- Commands you ran and what they printed. Tick only what you actually ran. -->

@@ -1,6 +1,6 @@
 # Hashfront: the 10/10 plan (Phase 9, from Nov 25, 2026)
 
-**Read this file first and work only from it.** It holds everything a new session needs. Don't re-read the whole codebase: each task names the files and functions to touch. Open those files, and only those. Read `RULES.md`, plus `MEMORY.md` only when a task points to it.
+**Read this file first and work only from it.** It holds everything a new session needs. Don't re-read the whole codebase: each task names the files and functions to touch. Open those files, and only those. Read `docs/internal/RULES.md`, plus `docs/internal/MEMORY.md` only when a task points to it.
 
 **Deadline:** Dec 7, 2026, 23:59 UTC (X Layer TapeOut Accelerate). The **finish line is Dec 6**, which leaves a day of buffer.
 
@@ -115,7 +115,7 @@ The tech is already strong. Points are lost in five places:
 | `apps/web/src/` | `Status.tsx`, `Approve.tsx`, `Affected.tsx` ("Am I affected?" + revoke), `okx.ts` (react-query hooks), `config.ts`, `wallet.ts` (wagmi + `dataSuffix`), `style.css` | |
 | `contracts/src/ReleaseGate.sol` | Deployed; **do not change** (redeploying costs about 0.082 OKB) | |
 
-**Don't read:** `contracts/lib/`, `package-lock.json`, `**/fixtures/`, `**/dist/`, `node_modules/`, `IMPLEMENTATION_PLAN.md` (history; use section 3 here instead).
+**Don't read:** `contracts/lib/`, `package-lock.json`, `**/fixtures/`, `**/dist/`, `node_modules/`, `docs/internal/IMPLEMENTATION_PLAN.md` (history; use section 3 here instead).
 
 **Baseline gate (run before every PR):**
 
@@ -156,7 +156,7 @@ Rubric weights: Technical 25 · Innovation 20 · Problem 15 · Impact 15 · Demo
 - **Claude:**
   - add it as a custom domain on the `hashswap-demo` Vercel project (`vercel domains add`)
   - add it to the watcher `--site`, the status page config and `HASHFRONT_SITE` in Vercel env
-  - record it in `MEMORY.md`
+  - record it in `docs/internal/MEMORY.md`
 - **Real hijack demo on our own domain:**
   - change the DNS at the registrar to point at the `hashswap-hijack` deployment (a second Vercel project with that domain added), turn DNSSEC off, then restore
   - this shows the real attack: DNS changes, CT/RDAP signals fire, then content mismatches
@@ -375,7 +375,7 @@ Restructure the top of `README.md` in this order (keep the existing sections bel
 
 **E3: final quality pass** (3 h, Dec 5–6)
 - Run the full baseline gate, a fresh-clone timing (`scripts` approach from task G; see MEMORY), and the security review: Vercel functions are not open proxies, no secrets in `dist/assets`, every input is validated.
-- Update `MEMORY.md` (facts only), `AGENTS.md` (new commands) and the plan statuses.
+- Update `docs/internal/MEMORY.md` (facts only), `AGENTS.md` (new commands) and the plan statuses.
 - Submit. Ask the user for the hackathon form fields, and never submit for them without a "go".
 
 ---

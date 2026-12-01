@@ -13,4 +13,4 @@ Where: the hackathon's official Telegram or Discord, in the builders/support cha
 
 ## Notes
 - If they ask for proof of work, offer a short screen recording of `forge test` and the fork e2e run. Don't link a repo until you decide to make it public.
-- Log the answer and date in `MEMORY.md`.
+- Log the answer and date in `docs/internal/MEMORY.md`.

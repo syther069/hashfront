@@ -6,7 +6,7 @@ Durable facts and decisions for Hashfront. Update this file whenever something i
 - **Product:** Hashfront, for the X Layer TapeOut Accelerate hackathon (deadline Dec 7, 2026, 23:59 UTC, marked provisional).
 - **One-liner:** when a DeFi domain is hijacked, users already know where the real app is.
 - **Core user:** small and mid-size DeFi teams without a security engineer. Their frontend is a static build behind Cloudflare/Vercel, and their community lives on Telegram.
-- **Specs:** the spec is `../HASHFRONT_PLAN.md`; the build order is `IMPLEMENTATION_PLAN.md`.
+- **Specs:** the spec is `../HASHFRONT_PLAN.md`; the build order is `docs/internal/IMPLEMENTATION_PLAN.md`.
 
 ## Key decisions (with reasons)
 | Date | Decision | Why |
@@ -147,7 +147,7 @@ Durable facts and decisions for Hashfront. Update this file whenever something i
   - Locally: `scripts/with-okx.ps1` (hidden prompts).
 - **Vercel CLI logins differ per shell:** the app's Terminal panel PowerShell did not share Claude's Bash Vercel login and needed its own `vercel login`.
 
-## Open unknowns (tracked in IMPLEMENTATION_PLAN.md)
+## Open unknowns (tracked in docs/internal/IMPLEMENTATION_PLAN.md)
 1. Path A or path B for mainnet (user decision; path A needs BEM).
 2. Whether TapeKit refuses bytes that don't match the declared hash, and real OKX Wallet signing on a DeWEB page (step 3).
 

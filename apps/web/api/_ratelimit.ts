@@ -1,6 +1,6 @@
 // A small per-IP rate limit for the Vercel Functions that spend the OKX API quota. Pure: no I/O, no dependencies.
 // It lives in the memory of one function instance, so it stops one script looping from one address, not a
-// distributed one; a Vercel Firewall rule is the global limit (docs/PLAN-f11.md section 5).
+// distributed one; a Vercel Firewall rule is the global limit (docs/internal/PLAN-f11.md section 5).
 
 export interface Limiter {
   check(key: string): { ok: true } | { ok: false; retryAfter: number };

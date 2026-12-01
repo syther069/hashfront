@@ -1,6 +1,6 @@
 # Hashfront: fix plan after the judge review (Nov 27, 2026)
 
-**Read this first.** It replaces the remaining open tasks of `docs/PLAN-10of10.md`; that file stays the codebase map (section 1) and the rules (section 0). Read only the files each task names.
+**Read this first.** It replaces the remaining open tasks of `docs/internal/PLAN-10of10.md`; that file stays the codebase map (section 1) and the rules (section 0). Read only the files each task names.
 
 **Deadline:** submit by **Dec 6**; Dec 7, 23:59 UTC is buffer only.
 
@@ -122,7 +122,7 @@ The official criteria and the FAQ say that judges score "the potential to expand
 - **Gateway proof:** in the "Built on OKX Onchain OS" table and the Mermaid alert node, replace "mock-tested; live proof pending" with the live result.
   - Alert time: 44 s from the hijack going live.
   - Tx `0xba9c1079…` with an OKX orderId (take it from the watcher log if it is recorded there).
-  - Link [`docs/evidence-okx-gateway-alert.md`](evidence-okx-gateway-alert.md).
+  - Link [`docs/evidence-okx-gateway-alert.md`](../evidence-okx-gateway-alert.md).
 - **Success-metric box:**
   - "8 h, 960 checks, 100 % schedule uptime, one declared drill, 0 alerts outside it".
   - Remove "24 h run is pending".
@@ -135,7 +135,7 @@ The official criteria and the FAQ say that judges score "the potential to expand
 
 **F2: top up the reporter** (user: 5 min) · no branch
 - **Ask the user to send about 0.002 OKB** to the reporter `0xeC8b730F7E9F69e53FE257473c4809Ef93dc46de`. The user sends it themselves; Claude never moves funds.
-- **Verify** with `cast balance` (read-only), then note the new balance in `MEMORY.md`.
+- **Verify** with `cast balance` (read-only), then note the new balance in `docs/internal/MEMORY.md`.
 
 **F3: repo hygiene** (15 min) · `chore/f3-hygiene`
 - **Delete** `scratch-c2docs.py` (check first: `git grep scratch-c2docs` finds nothing).
@@ -295,7 +295,7 @@ The official criteria and the FAQ say that judges score "the potential to expand
   - no secrets in `dist/assets`
   - Vercel functions take no user-chosen URLs
   - the F11 limits are on
-- **Docs:** update `MEMORY.md`, `AGENTS.md` and the status table at the top of this file. Tag `v1.0.0` with release notes. The repo stays public.
+- **Docs:** update `docs/internal/MEMORY.md`, `AGENTS.md` and the status table at the top of this file. Tag `v1.0.0` with release notes. The repo stays public.
 - **Submission form fields** (the user submits, and Claude drafts the text):
   - **Product, users and how to reach them, revenue model, why they pay and keep paying** (from README and business)
   - **Processor address** `0x39E44DbA62811E87fDe122CA4d6c082568a384D0`
@@ -328,7 +328,7 @@ The official criteria and the FAQ say that judges score "the potential to expand
 | F15 | Lean (guardian removal, OKX probe) | Claude | done (`chore/f15-lean`): guardian code, `DemoVault`, flags and tests removed (user asked Nov 30); README keeps one line on why; daily read-only OKX probe workflow, runs only with the repo's OKX secrets |
 | F16 | Final pass and submit | Claude + user | Dec 5–6 |
 | U1 | Status page UX pass | Claude | done (`feat/status-ux`): reviewed against the Vercel Web Interface Guidelines; fixed the copy button covering the text under it, the 4-line phone headline, the orphan card at 768 px, the evidence cards sitting above the approvals check during an alert, the empty hero gap, the 2x taller approvals block on phones, and missing input attributes, live regions, touch and hover states. Tokens unchanged. Not applied: Title Case headings (the page and its tests use sentence case) |
-| Landing page | One page for the submission access link (`docs/PLAN-landing.md`) | Claude + user | built on `feat/landing` (`apps/landing`, Vite + React, 11 design tests, JS 191 KB gzip); not pushed or deployed. Still to do: the Telegram screenshot (user), the Vercel project (user), the README "Website" link once deployed |
+| Landing page | One page for the submission access link (`docs/internal/PLAN-landing.md`) | Claude + user | built on `feat/landing` (`apps/landing`, Vite + React, 11 design tests, JS 191 KB gzip); not pushed or deployed. Still to do: the Telegram screenshot (user), the Vercel project (user), the README "Website" link once deployed |
 
 **Time:** about 30 h of Claude work plus the user's outreach. It fits by Dec 6 at about 4–5 h a day.
 

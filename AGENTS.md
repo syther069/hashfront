@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Instructions for AI coding agents (and humans) working in this repo. Read `RULES.md`, `MEMORY.md` and `IMPLEMENTATION_PLAN.md` first.
+Instructions for AI coding agents (and humans) working in this repo. Read `docs/internal/RULES.md`, `docs/internal/MEMORY.md` and `docs/internal/IMPLEMENTATION_PLAN.md` first.
 
 ## Project in one paragraph
 Hashfront protects the integrity of DeFi frontends (a taken-over host or domain serving a changed app):
@@ -53,7 +53,7 @@ cd contracts && bash script/rehearse-deploy.sh # mainnet deploy order on a local
 1. **Contract interface changed?** Run `forge build`, then `npm run abi -w packages/cli`, then `npm run typecheck`.
 2. **Leaf or Merkle encoding changed?** Update `ReleaseGate.leaf` **and** `packages/cli/src/merkle.ts` together. Regenerate the fixture and run `forge test --match-contract ManifestCompat`.
 3. **Policy circuit changed?** Run `npm run build -w circuits`, then `forge test` (the tests read `circuits/out/policy.json`). Update the truth table in the README.
-4. **Every step:** run the baseline gate from `IMPLEMENTATION_PLAN.md` before reporting done.
+4. **Every step:** run the baseline gate from `docs/internal/IMPLEMENTATION_PLAN.md` before reporting done.
 
 ## Hard safety rules for agents
 - **Never send a mainnet transaction** (`--broadcast`, `cast send`, `hashfront` write commands on `--network xlayer`) without the user's explicit "go" for that step.
@@ -74,4 +74,4 @@ cd contracts && bash script/rehearse-deploy.sh # mainnet deploy order on a local
 | TapeKit | https://github.com/TapeOutProtocol/TapeKit (kernel, SPEC.md Appendix B for ABIs) |
 | X Layer docs | https://web3.okx.com/onchainos/dev-docs/xlayer/developer/build-on-xlayer/about-xlayer |
 | OnchainOS | https://web3.okx.com/onchainos/dev-docs/home/what-is-onchainos and the `okx-*` skills |
-| Verified addresses and findings | `MEMORY.md` |
+| Verified addresses and findings | `docs/internal/MEMORY.md` |

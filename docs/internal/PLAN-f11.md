@@ -96,12 +96,12 @@ export function limitFromEnv(env: Record<string, string | undefined>): Limiter |
 ## 4. Docs
 
 **`README.md`, "Security model and limits":**
-- Add one bullet: `/api/approvals` and `/api/tx-scan` are limited to 30 requests a minute per IP (`RATE_LIMIT_PER_MIN`), counted per server instance, so they stop a single script, not a distributed one. A Vercel Firewall rule can add a global limit (`docs/PLAN-f11.md` §5).
+- Add one bullet: `/api/approvals` and `/api/tx-scan` are limited to 30 requests a minute per IP (`RATE_LIMIT_PER_MIN`), counted per server instance, so they stop a single script, not a distributed one. A Vercel Firewall rule can add a global limit (`docs/internal/PLAN-f11.md` §5).
 - Update the unit test count in the test table. Count it from the `npm test` output; the number is 242 before this change.
 
 **`CHANGELOG.md`:** under "Unreleased (fixes, Nov 30)" → Added, add one line for the rate limit.
 
-**`docs/PLAN-fixes.md`:** in the status table, set F11 to `done (fix/f11-rate-limit): …` with a one-line summary. Change no other rows.
+**`docs/internal/PLAN-fixes.md`:** in the status table, set F11 to `done (fix/f11-rate-limit): …` with a one-line summary. Change no other rows.
 
 **`AGENTS.md`:** if it lists env vars for `apps/web`, add `RATE_LIMIT_PER_MIN`. If it doesn't list them, leave the file alone.
 

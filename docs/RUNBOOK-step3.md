@@ -43,4 +43,4 @@ Open the printed `https://<id>-2-409.tapekit.org/` and check:
 | `/probe/wallet.html` | "Connect" connects OKX Wallet on X Layer, and "Send" sends a 0-OKB transaction to yourself | wallets work on DeWEB (check #7) |
 | `/probe/badhash.html` | `good.js: RAN · bad.js: not run (refused)` | TapeKit refuses bytes that don't match the declared hash (check #9) |
 
-Write the results into `MEMORY.md`. If `bad.js` **runs**, TapeKit doesn't verify hashes, and the watcher's own re-hash becomes the only integrity check. That must then be stated in the pitch.
+Write the results into `docs/internal/MEMORY.md`. If `bad.js` **runs**, TapeKit doesn't verify hashes, and the watcher's own re-hash becomes the only integrity check. That must then be stated in the pitch.

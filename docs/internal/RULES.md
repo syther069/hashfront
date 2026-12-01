@@ -3,7 +3,7 @@
 These apply to every change, human or AI. If a rule blocks you, say so in the PR. Don't quietly break it.
 
 ## 1. Correctness first
-- Every step leaves the repo building with all tests green (see the baseline gate in `IMPLEMENTATION_PLAN.md`).
+- Every step leaves the repo building with all tests green (see the baseline gate in `docs/internal/IMPLEMENTATION_PLAN.md`).
 - **No step is done until it has been verified by running it,** not by reading it.
 - Cross-language code must have a compatibility test, with the same bytes on both sides. Examples:
   - the Merkle leaves in TypeScript and Solidity
@@ -29,7 +29,7 @@ These apply to every change, human or AI. If a rule blocks you, say so in the PR
   - user mistakes throw `UsageError` with a message that says what to do
   - contract reverts are decoded to the custom error name plus a hint
 - **Simulate before sending.** Every transaction is simulated first, so reverts surface before gas is spent.
-- **Dependencies:** pin exact versions, at least 2 weeks old. Each new dependency needs a reason in the PR and an entry in `IMPLEMENTATION_PLAN.md`.
+- **Dependencies:** pin exact versions, at least 2 weeks old. Each new dependency needs a reason in the PR and an entry in `docs/internal/IMPLEMENTATION_PLAN.md`.
 
 ## 4. Security and keys
 - **Burner wallets only.** Never the user's main wallet.
@@ -43,9 +43,9 @@ These apply to every change, human or AI. If a rule blocks you, say so in the PR
   - comments explain *why*, not *what*
   - no filler, no emojis in code or CLI output
 - CLI output is short, consistent and greppable. Exit codes: 0 means ok, 1 an error, 2 a verification mismatch.
-- Keep docs short and current. Update `MEMORY.md` when you learn a fact or make a decision.
+- Keep docs short and current. Update `docs/internal/MEMORY.md` when you learn a fact or make a decision.
 
 ## 6. Process
-- One step of `IMPLEMENTATION_PLAN.md` at a time. Wait for the user's "go" between steps.
-- Riskiest unknowns first. When a step reveals new risk, add it to `MEMORY.md` → Open unknowns, and to the plan.
+- One step of `docs/internal/IMPLEMENTATION_PLAN.md` at a time. Wait for the user's "go" between steps.
+- Riskiest unknowns first. When a step reveals new risk, add it to `docs/internal/MEMORY.md` → Open unknowns, and to the plan.
 - Commit per step, with a message that names the step number. Never commit generated `out/`, `cache/`, `broadcast/` or `node_modules/`.

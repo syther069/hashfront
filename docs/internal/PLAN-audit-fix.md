@@ -6,7 +6,7 @@ This plan comes from a full audit on Dec 1. It covers:
 - the hackathon rules
 - four competing entries
 
-It is written for one implementer session (Sonnet 5.5). Read sections 0 and 1, then do the tasks in the order of section 2. Each task names its files, the exact change, and how to check it. **Do not read the whole repo.** `docs/PLAN-10of10.md` §1 is the codebase map.
+It is written for one implementer session (Sonnet 5.5). Read sections 0 and 1, then do the tasks in the order of section 2. Each task names its files, the exact change, and how to check it. **Do not read the whole repo.** `docs/internal/PLAN-10of10.md` §1 is the codebase map.
 
 **Deadline:** the form closes Dec 7, 23:59 UTC (provisional). Finish by **Dec 5** so Dec 6 is for the video and the form.
 
@@ -145,7 +145,7 @@ Do P0 in order. P1 only after every P0 task is merged. If time runs short, cut P
   1. Load `apps/guard` unpacked in Edge or Chrome.
   2. Open `https://demo.hashfront.site`.
   3. The popup must say "protected" with status ok.
-- Also update `MEMORY.md` (the Nov 25 line that says `HASHFRONT_SITE=https://hashswap-demo.vercel.app/`).
+- Also update `docs/internal/MEMORY.md` (the Nov 25 line that says `HASHFRONT_SITE=https://hashswap-demo.vercel.app/`).
 
 **Also add a test so this can't happen silently again:**
 - A unit test in `apps/guard/test/` that reads `apps/guard/config.js` and `scripts/` / README and asserts each `origin` in config is the site the README calls the "protected demo site".
@@ -166,7 +166,7 @@ Do P0 in order. P1 only after every P0 task is merged. If time runs short, cut P
 
 **Fix (recommended):**
 1. **User (Vercel):** add `hashfront-status.vercel.app` back as a domain of the same project.
-   - It returns 404 today and is still linked from old Telegram messages, `docs/demo-script.md`, `MEMORY.md` and the GitHub repo homepage.
+   - It returns 404 today and is still linked from old Telegram messages, `docs/demo-script.md`, `docs/internal/MEMORY.md` and the GitHub repo homepage.
    - A `*.vercel.app` name is controlled by Vercel, not by our registrar.
 2. **You:** in `apps/guard/config.js` set `statusUrl: "https://hashfront-status.vercel.app/api/status"`.
    - Keep `statusPageUrl: "https://hashfront.site/status/"` for humans.
@@ -238,7 +238,7 @@ Also:
 ### docs/demo-script.md
 - Fully stale: tabs `hashswap-demo.vercel.app` + `hashfront-status.vercel.app`, the F9 "no domain" note, and "do not call it a DNS hijack". Replace it in P0-8.
 
-### MEMORY.md, AGENTS.md, IMPLEMENTATION_PLAN.md
+### docs/internal/MEMORY.md, AGENTS.md, docs/internal/IMPLEMENTATION_PLAN.md
 - Update the live URLs (Nov 25 `HASHFRONT_SITE` line, N2/N3 rows) to the hashfront.site hosts, with a dated line. Don't rewrite history; add "(Dec 1: moved to …)".
 
 ### CHANGELOG.md
@@ -325,9 +325,9 @@ Copy that.
    - **revenue model**
    - **new work during the event:** all of it, from Nov 18
    - Ask the user what the Google Form actually asks (we could not open it, HTTP 401) and mirror its fields.
-5. **Move internal files out of the root:** `IMPLEMENTATION_PLAN.md`, `MEMORY.md`, `CLAUDE.md`, `RULES.md` and every `docs/PLAN-*.md` move to `docs/internal/`.
+5. **Move internal files out of the root:** `docs/internal/IMPLEMENTATION_PLAN.md`, `docs/internal/MEMORY.md`, `CLAUDE.md`, `docs/internal/RULES.md` and every `docs/PLAN-*.md` move to `docs/internal/`.
    - Keep `AGENTS.md` in the root, since agents look there.
-   - Update every link (`git grep -n "PLAN-\|MEMORY.md\|RULES.md\|IMPLEMENTATION_PLAN"`).
+   - Update every link (`git grep -n "PLAN-\|docs/internal/MEMORY.md\|docs/internal/RULES.md\|IMPLEMENTATION_PLAN"`).
    - Ask the user first: `CLAUDE.md` in the root is read by Claude sessions, so moving it changes their start-up. Recommended: keep `CLAUDE.md` in the root and fix the paths inside it.
 6. **GitHub repo face** (user, Settings):
    - About → Website `https://hashfront.site` (today it is the dead `hashfront-status.vercel.app`)
@@ -498,7 +498,7 @@ Follow this exactly. Delete in small batches and run the gate after each batch.
    - For each exported symbol in `packages/*/src` and `apps/*/src`, run `git grep -n "<name>"`. Zero hits outside its own file means it's a candidate.
    - Also check string and dynamic references: `import(`, `import.meta.glob`, script names in `package.json`, workflow files, `vercel.json`, and the `scripts/*.ps1` files.
 2. **Known candidates to check (not yet proven unused):**
-   - `docs/PLAN-f11.md`, `docs/PLAN-landing.md` (done plans: move them to `docs/internal/` in P0-6, don't delete)
+   - `docs/internal/PLAN-f11.md`, `docs/internal/PLAN-landing.md` (done plans: move them to `docs/internal/` in P0-6, don't delete)
    - the `deploy/` folders referenced by the demo script (keep)
    - `apps/demo-dapp/dist-hijack` must stay git-ignored
    - landing dependencies: `gsap`, `@gsap/react` and `lenis` are already gone from `apps/landing/package.json` (checked Dec 1); check `package-lock.json` has no leftover entries (`npm ls gsap lenis`)

@@ -1,6 +1,6 @@
 # Hashfront
 
-[![CI](https://github.com/syther069/hashfront/actions/workflows/ci.yml/badge.svg)](https://github.com/syther069/hashfront/actions/workflows/ci.yml) · MIT · Built for X Layer TapeOut Accelerate (Build X Series) · [@hashfront_OKX](https://x.com/hashfront_OKX)
+[![CI](https://github.com/syther069/hashfront/actions/workflows/ci.yml/badge.svg)](https://github.com/syther069/hashfront/actions/workflows/ci.yml) [![Live on X Layer mainnet](https://img.shields.io/badge/X%20Layer-live%20on%20mainnet-1f6feb)](https://www.oklink.com/xlayer/address/0xAF96CA14DB35420BF46b6Ab8feB513306B7D80F6) [![Circuit #4, processor #409](https://img.shields.io/badge/circuit-%234%20%C2%B7%20processor%20%23409-555)](https://www.oklink.com/xlayer/address/0x39E44DbA62811E87fDe122CA4d6c082568a384D0) · MIT · Built for X Layer TapeOut Accelerate (Build X Series) · [@hashfront_OKX](https://x.com/hashfront_OKX)
 
 **Frontend integrity for DeFi: when the site users open stops matching the release its maintainers approved (a taken-over host or domain serving a changed app), Hashfront catches it in about a minute, warns users on Telegram and on chain, and keeps a copy of the approved app that the attacker cannot touch.**
 
@@ -8,9 +8,50 @@
 >
 > The minute is for a **changed website**. Certificate and registry changes (new certificate, nameservers, DNSSEC) are polled about every 10 minutes, so those alerts can take that long; DNS changes are checked on every pass.
 
+**[Try it (2 min)](#judge-quickstart-2-minutes)** · **Watch the demo (3 min): video not recorded yet, link follows** · **[Live status](https://hashfront.site/status/)**
+
 Live: [status page](https://hashfront.site/status/) · [verified copy](https://4-2-409.tapekit.org/) · [protected demo site](https://demo.hashfront.site)
 
 Every frontend release is approved by maintainers through a **TapeOut policy circuit on X Layer**. It is stored byte for byte on **DeWEB**, and a watcher compares the normal website with that onchain release around the clock. When the two differ, alerts go out over **TapeSend** (on chain) and Telegram, and users open the verified copy instead.
+
+## Judge quickstart (2 minutes)
+
+1. Open the [status page](https://hashfront.site/status/): live release, open alerts and the release policy, read from X Layer in your browser.
+2. Open the [verified copy](https://4-2-409.tapekit.org/): the approved app, served from chain by DeWEB.
+3. On the status page, paste any address into "Am I affected?" to see its token approvals.
+4. Check the live gate from a terminal, no keys needed:
+   ```bash
+   npm ci
+   node packages/cli/src/main.ts status --gate 0xAF96CA14DB35420BF46b6Ab8feB513306B7D80F6
+   ```
+5. Open two alert transactions on OKLink: the [Dec 1 DNS alert](https://www.oklink.com/xlayer/tx/0x42948d088856d85bf485d59354a1dca828de5cee874a1b1e6e5cb09fd86d9f7f) and the [Nov 30 hijack alert](https://www.oklink.com/xlayer/tx/0x82b65f3a619cbfa11fc8b7a9ebbd2dc304563cc26313f56132b0b243ec723a90).
+
+## What is real
+
+| Claim | Proof | Reproduce |
+|---|---|---|
+| Our own policy circuit is on X Layer | circuit #4 on processor #409 [`0x39E4…84D0`](https://www.oklink.com/xlayer/address/0x39E44DbA62811E87fDe122CA4d6c082568a384D0), held by the gate | `node packages/cli/src/main.ts status --gate 0xAF96CA14DB35420BF46b6Ab8feB513306B7D80F6`; [truth table](circuits/out/truth-table.md) |
+| Release v2 is live, 3 of 3 approvals, 600 s timelock | the same `status` output, and the [gate](https://www.oklink.com/xlayer/address/0xAF96CA14DB35420BF46b6Ab8feB513306B7D80F6) | same command; or open https://hashfront.site/api/status |
+| 6 onchain alert transactions | Nov 20 [alert](https://www.oklink.com/xlayer/tx/0xc9d874f5aa9fbf15640f2ff02987172fdc776782e5f9c3b3f6b326286296740b) and [all-clear](https://www.oklink.com/xlayer/tx/0xe40bbd201b7757eee89080e30a53a670be6cbedb2d6e32c5bbfe086ad5939cb4); Nov 30 [alert](https://www.oklink.com/xlayer/tx/0x82b65f3a619cbfa11fc8b7a9ebbd2dc304563cc26313f56132b0b243ec723a90) and [all-clear](https://www.oklink.com/xlayer/tx/0xa65732091811ae9089835a93d1765389b2cd1efc913fd6e81d20a0d6f6b5a138); Dec 1 [alert](https://www.oklink.com/xlayer/tx/0x42948d088856d85bf485d59354a1dca828de5cee874a1b1e6e5cb09fd86d9f7f) and [all-clear](https://www.oklink.com/xlayer/tx/0xc13936c1bf13de08bf8aa6de634874c458e60efbf4614df07915b56509492ccc) | open each tx; logs in [`docs/evidence-hijack-rehearsal.md`](docs/evidence-hijack-rehearsal.md), [`docs/evidence-okx-gateway-alert.md`](docs/evidence-okx-gateway-alert.md), [`docs/evidence-dns-drill.md`](docs/evidence-dns-drill.md) |
+| Two alerts went through the OKX Gateway on Nov 30 and two on Dec 1 | OKX order ids in the Nov 30 and Dec 1 logs (`via okx-gateway+rpc`) | read the evidence docs above |
+| The Guard blocks signing on a hijacked page | e2e test "open alert: overlay, and eth_sendTransaction is rejected with 4001 while reads still work" | `npm run build -w apps/demo-dapp && npm run build:hijack -w apps/demo-dapp && npm run test:e2e -w apps/guard` |
+| The Guard's feed names the site the Guard protects (otherwise it never blocks) | `/api/status` reports `https://demo.hashfront.site`, from a feed on another domain | `npm run check:live` |
+| 8 h of watching, 960 checks, 0 alerts outside the declared drill | [`docs/metrics.md`](docs/metrics.md) | read the file; the log tool is `scripts/metrics-report.ts` |
+| A DNS change was caught on mainnet | [`docs/evidence-dns-drill.md`](docs/evidence-dns-drill.md) and the raw log [`docs/evidence/dns-drill-watch.jsonl`](docs/evidence/dns-drill-watch.jsonl) | open the doc; the limits are listed in it |
+| 265 unit tests, 41 Foundry tests without the fork tests | CI on `main` | `npm test`; `cd contracts && forge test --no-match-path "test/fork/*"` |
+
+## Submission form answers
+
+| Field | Answer |
+|---|---|
+| Processor contract address | `0x39E44DbA62811E87fDe122CA4d6c082568a384D0` |
+| Circuit ID | 4 |
+| Access link | https://hashfront.site |
+| TapeOut features used | circuit, DeWEB, TapeSend and the circuit NFT; see [Where TapeOut is used](#where-tapeout-is-used) |
+| Target users | DeFi protocol teams and the people who use their frontends |
+| Users so far | no external users yet, and no interviews were completed |
+| Revenue model | free tier with a self-hosted watcher; paid plan with a hosted watcher (planned: a second vantage point), about $99 to $299 per month (an estimate, not validated); see [`docs/business.md`](docs/business.md) |
+| New work during the event | all of it: the repository was started on Nov 18, 2026 |
 
 ## The problem, with numbers
 
@@ -235,7 +276,7 @@ hashfront init --site https://app.example.org --maintainers 0xM1,0xM2,0xM3 \
   - **One maintainer:** it can freeze or cancel, but not ship a release alone.
 - **Feed domain:** The feed must live on a different registrable domain than the protected site, so a registrar takeover can't fake both. The Guard refuses a config entry that breaks this (`siteFor` in `apps/guard/lib.js`, unit-tested).
 - **Rotation:** two maintainers can replace the third, the uploader or the reporter. All three can migrate the site to a new gate.
-- **Rate limit:** `/api/approvals` and `/api/tx-scan` are limited to 30 requests a minute per IP (`RATE_LIMIT_PER_MIN`; the IP comes from Vercel's `x-real-ip` header). The count is held per server instance, so it stops a single script, not a distributed one. A Vercel Firewall rule can add a global limit (`docs/PLAN-f11.md` §5).
+- **Rate limit:** `/api/approvals` and `/api/tx-scan` are limited to 30 requests a minute per IP (`RATE_LIMIT_PER_MIN`; the IP comes from Vercel's `x-real-ip` header). The count is held per server instance, so it stops a single script, not a distributed one. A Vercel Firewall rule can add a global limit (`docs/internal/PLAN-f11.md` §5).
 - **What the watcher can't do:** it sees one vantage point and needs the release manifests. "No open alert" means no alert was reported; it is not a live check, and a stopped watcher looks the same. A Cloudflare-modified page is reported as `CDN_MODIFIED` to the team and never shown as safe.
 - **Trust assumptions:** TapeOut and DeWEB contracts are upgradeable by their operators, and the verified link depends on the tapekit.org gateway (or any TapeKit-compatible client) to render.
 

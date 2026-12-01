@@ -1,4 +1,4 @@
-> **History, not the current plan.** The current plan is `docs/PLAN-10of10.md`. This file records how the first build went; read it only when a task points to it.
+> **History, not the current plan.** The current plan is `docs/internal/PLAN-10of10.md`. This file records how the first build went; read it only when a task points to it.
 
 # Hashfront Implementation Plan
 
@@ -25,8 +25,8 @@
 ## Track B: customer discovery (runs alongside the build; no code)
 | When | Action | Done when |
 |---|---|---|
-| Now (alongside task A) | Message 5–8 teams (X Layer teams such as DyorSwap and LFGSwap, plus Name.com hijack victims) for 15-minute interviews. Drafts in `docs/interviews.md`; **you send them**. Ask about: host and CDN, registrar, who deploys, alert channel, willingness to pay. | Persona assumptions in `MEMORY.md` confirmed or corrected |
-| By the end of task C | **Stop condition:** at least 3 conversations held. If nobody is interested, change the persona (wallets, aggregators), not the product. | Decision written in `MEMORY.md` |
+| Now (alongside task A) | Message 5–8 teams (X Layer teams such as DyorSwap and LFGSwap, plus Name.com hijack victims) for 15-minute interviews. Drafts in `docs/interviews.md`; **you send them**. Ask about: host and CDN, registrar, who deploys, alert channel, willingness to pay. | Persona assumptions in `docs/internal/MEMORY.md` confirmed or corrected |
+| By the end of task C | **Stop condition:** at least 3 conversations held. If nobody is interested, change the persona (wallets, aggregators), not the product. | Decision written in `docs/internal/MEMORY.md` |
 | After task H | Go back with the working demo and ask for a letter of intent or a pilot | At least one quote for the pitch, **only if real** |
 
 ## Scope tiers (judge review, Nov 19)
@@ -82,7 +82,7 @@ forge test
 - **Files:**
   - `contracts/src/interfaces/ITapeOut.sol` (add the processor mint/transistor functions once found)
   - `contracts/test/fork/Tapeout.t.sol` (new)
-  - `MEMORY.md`
+  - `docs/internal/MEMORY.md`
 - **Changes:**
   - Read the verified circuit implementation (`0x977f…29b2`, same as BscScan) and the factory implementation to find the transistor mint and price functions.
   - On a **local fork**, buy or mint 22 NAND on a free or cheap processor, or create our own processor through the factory.
@@ -99,7 +99,7 @@ forge test
 - **Files:**
   - `contracts/src/interfaces/ITapeOut.sol` (`open`, fee getter, `bind`)
   - `contracts/test/fork/OpenBind.t.sol` (new)
-  - `MEMORY.md`
+  - `docs/internal/MEMORY.md`
 - **Changes:** on a fork, take a freshly taped-out circuit (from step 1) and run open, then `bind(name, container, months)`, then `isOpened == true`.
 - **Verify:**
   ```bash
@@ -116,7 +116,7 @@ forge test
 - (c) Do files at `releases/vN/` serve correctly with the root redirect?
 - **Files:**
   - `scripts/probe-tapekit.md` (runbook)
-  - `MEMORY.md` (results)
+  - `docs/internal/MEMORY.md` (results)
 - **Changes:** on mainnet, tape out one 1-gate throwaway circuit, open its container, and upload:
   - a page that connects the wallet
   - one file deliberately declared with a wrong hash
@@ -130,7 +130,7 @@ forge test
 
 ### Step 3b: TapeSend probe [S] 💸 (added Nov 19, judge review fix 6)
 **Risk retired:** check #5. Can a container send a public TapeSend message, and does it show in the TapeSend client? This decides whether the demo shows one alert channel or two.
-- **Files:** `contracts/script/ProbeTapeSend.s.sol` or a small TS script (whichever the TapeKit `packages/send` SPEC makes simpler), `MEMORY.md`
+- **Files:** `contracts/script/ProbeTapeSend.s.sol` or a small TS script (whichever the TapeKit `packages/send` SPEC makes simpler), `docs/internal/MEMORY.md`
 - **Changes:** while the deployer still holds the policy circuit from step 3 (before step 5 hands it to the gate), send one public message from its container.
 - **Verify:** the message is visible in the TapeSend client; record cost and latency.
 - **Flags:** 💸 gas only. If it fails, Telegram becomes the only alert channel and the pitch says so.
@@ -166,7 +166,7 @@ forge test
 ### Step 5: Deploy to X Layer mainnet and verify on OKLink [S] 💸🗄️
 - **Files:**
   - `contracts/deployments/xlayer.json`
-  - `MEMORY.md`
+  - `docs/internal/MEMORY.md`
   - `README.md` (addresses)
 - **Changes:** run step 4's script with `--broadcast`, then run `forge verify-contract --verifier oklink`.
 - **Verify:**
@@ -519,7 +519,7 @@ forge test
   4. Expect, within about 60 s: the TapeSend and Telegram alerts fire, and the status page turns red.
   5. A user opens the pinned tapekit.org link and completes a swap.
   6. Restore the real build: the status returns to green.
-- **Verify:** the timings are recorded in `MEMORY.md`, and a screen recording is captured.
+- **Verify:** the timings are recorded in `docs/internal/MEMORY.md`, and a screen recording is captured.
 - **Flags:** 💸 small. Never touch real protocols' domains.
 
 ### Step 14: Demo video, README and submission [M]
