@@ -5,8 +5,8 @@
   "description": "Blocks wallet signatures on a protected DeFi site while Hashfront reports that it does not match its onchain-approved release.",
   "permissions": [],
   "host_permissions": [
-    "https://hashswap-demo.vercel.app/*",
-    "https://hashfront-status.vercel.app/*"
+    "https://demo.hashfront.site/*",
+    "https://hashfront.site/*"
   ],
   "background": {
     "service_worker": "bg.js"
@@ -18,7 +18,7 @@
   "content_scripts": [
     {
       "matches": [
-        "https://hashswap-demo.vercel.app/*"
+        "https://demo.hashfront.site/*"
       ],
       "js": [
         "guard-main.js"
@@ -28,7 +28,7 @@
     },
     {
       "matches": [
-        "https://hashswap-demo.vercel.app/*"
+        "https://demo.hashfront.site/*"
       ],
       "js": [
         "config.js",

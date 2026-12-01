@@ -1,7 +1,7 @@
 {
   "version": 1,
   "network": "xlayer",
-  "site": "https://hashswap-demo.vercel.app/",
+  "site": "https://demo.hashfront.site/",
   "name": "HashSwap",
   "gate": "0xAF96CA14DB35420BF46b6Ab8feB513306B7D80F6",
   "policyId": "4",
@@ -16,6 +16,6 @@
   "reporter": "0xeC8b730F7E9F69e53FE257473c4809Ef93dc46de",
   "timelockSeconds": 600,
   "deployedAt": "2026-11-20T08:41:56.574Z",
-  "statusPage": "https://hashfront-status.vercel.app/",
+  "statusPage": "https://hashfront.site/",
   "builderCode": "15ld85k6825od6yr"
 }

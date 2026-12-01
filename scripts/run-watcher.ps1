@@ -2,7 +2,7 @@
 # Secrets never touch disk or the command line: the reporter keystore password and the Telegram bot token are asked
 # at hidden prompts and live only in this process. State (signals baseline, incidents) is kept in .watcher/.
 #
-#   pwsh scripts/run-watcher.ps1 -Site https://hashswap-demo.vercel.app/ -TelegramChat 6977270776
+#   pwsh scripts/run-watcher.ps1 -Site https://demo.hashfront.site/ -TelegramChat 6977270776
 #   add -Log .watcher/watch.jsonl to keep one JSON line per check, for scripts/metrics-report.ts (the lines hold no secrets)
 #   add -TapeSendTo self,0x<endpoint id> to also deliver each onchain alert to subscribed TapeSend inboxes (8 at most;
 #   the status page computes a project's endpoint id from its container address; about 100k extra gas per inbox)
