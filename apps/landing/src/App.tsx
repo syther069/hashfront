@@ -6,7 +6,6 @@ import { ExpandGroup } from "./components/expand-group.tsx";
 import { FrameZoom } from "./components/frame-zoom.tsx";
 import { RemembersList } from "./components/remembers-list.tsx";
 import { Shot } from "./components/shot.tsx";
-import { SmoothScroll } from "./components/smooth-scroll.tsx";
 import { WhereList, type WhereItem } from "./components/where-list.tsx";
 import { BUILT_ON, INCIDENTS, INCIDENT_CAUTION, LINKS, PITCH, PLANS, PROBLEM_RULES } from "./content.ts";
 
@@ -123,7 +122,7 @@ function Proof() {
           <p>100 % schedule uptime. One run and one declared drill are too little to claim a false-alarm rate, so we don't.</p>
         </StatCard>
         <StatCard title="Open source, MIT, tested" href={LINKS.github} linkLabel="Source on GitHub">
-          <p>249 unit tests and 53 Foundry tests (41 without the fork tests).</p>
+          <p>261 unit tests and 53 Foundry tests (41 without the fork tests).</p>
           <p>End-to-end: watcher 7, web 15, Guard 11.</p>
         </StatCard>
         <StatCard title="Built on">
@@ -393,7 +392,6 @@ export function App() {
   return (
     <>
       <a href="#main" className="skip">Skip to content</a>
-      <SmoothScroll />
       <Header />
       <main id="main">
         <Hero />

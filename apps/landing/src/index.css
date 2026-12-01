@@ -137,18 +137,19 @@ img {
   aspect-ratio: 16 / 10;
 }
 .stack-stage[data-pinned] {
-  height: 100svh;
-  overflow: hidden;
-  padding: 72px 16px 24px;
+  height: calc(var(--cards) * 100svh);
 }
 .stack-stage[data-pinned] .stack-frame {
-  position: relative;
+  position: sticky;
+  top: 0;
   display: block;
-  height: 100%;
+  width: min(100% - 32px, 1024px);
+  height: 100svh;
+  overflow: hidden;
 }
 .stack-stage[data-pinned] .stack-card {
   position: absolute;
-  inset: 0;
+  inset: 72px 0 24px;
   will-change: transform;
 }
 .stack-stage[data-pinned] .stack-shot {

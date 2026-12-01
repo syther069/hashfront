@@ -39,8 +39,7 @@ One page that a judge understands in 30 seconds and can act on in one click. It 
 
 **Needed:**
 - `framer-motion`
-- `gsap` and `@gsap/react` (GSAP is free to use, plugins included; check the current licence and mention it)
-- `lenis`
+- ~~`gsap`, `@gsap/react`, `lenis`~~: dropped on Dec 1 (bundle 573 kB to 439 kB). The card stack is framer-motion `useScroll` plus a sticky frame; scrolling is native.
 - `iconoir-react`: every icon comes from Iconoir, https://iconoir.com
 - `clsx` and `tailwind-merge` (for `cn`)
 - `tailwindcss@4` and `@tailwindcss/vite` (the components are written in Tailwind classes)
