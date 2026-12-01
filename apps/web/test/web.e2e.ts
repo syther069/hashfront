@@ -25,6 +25,15 @@ const SHOTS = process.env.WEB_SHOTS;
 const shot = async (page: Page, name: string) => {
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: true });
 };
+/** set to a directory to save the landing page's screens (1600×1000, viewport only, scrolled to one element) */
+const LANDING_SHOTS = process.env.LANDING_SHOTS;
+const landingShot = async (page: Page, name: string, testId: string) => {
+  if (!LANDING_SHOTS) return;
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await page.getByTestId(testId).first().evaluate((e) => e.scrollIntoView({ block: "center" }));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: path.join(LANDING_SHOTS, `${name}.png`) });
+};
 const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
 
 let h: Harness;
@@ -316,6 +325,7 @@ test("approve page: an OKX scan warning blocks Approve until the maintainer ackn
       await page.getByText("OKX flags this transaction").waitFor();
       assert.match(await page.getByTestId("blockers").innerText(), /acknowledge the OKX security warning/);
       assert.equal(await page.getByTestId("approve").isDisabled(), true);
+      await landingShot(page, "approve-scan", "okx-scan");
       await page.getByLabel("I reviewed the warning and still want to approve").check();
       await page.waitForFunction(() => !document.querySelector('[data-testid="blockers"]')?.textContent?.includes("OKX"));
     } else {
@@ -350,6 +360,7 @@ test("during an alert the status page lists the suspected attacker addresses and
   const first = page.locator("[data-testid^=approval-]").first();
   assert.equal(await first.getAttribute("data-testid"), "approval-attacker");
   assert.match(await first.innerText(), /attacker address/);
+  await landingShot(page, "status-alert", "suspects");
   await page.close();
 });
 
@@ -445,6 +456,7 @@ test("revoke all, wallet that batches: one wallet_sendCalls, every allowance bec
   const page = await revokePage("batch");
   assert.match(await page.getByTestId("revoke-all").innerText(), /Revoke all risky \(3\)/);
   assert.match(await page.getByTestId("revoke-all-note").innerText(), /EIP-7702[\s\S]*Revoke button on each row/);
+  await landingShot(page, "revoke", "affected-table");
   await page.getByTestId("revoke-all").click();
   await outcome(page);
   assert.match(await page.getByTestId("revoke-all-done").innerText(), /3 approvals in one confirmation/);

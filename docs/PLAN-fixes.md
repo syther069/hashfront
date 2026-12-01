@@ -326,6 +326,7 @@ The official criteria and the FAQ say that judges score "the potential to expand
 | F14 | Demo video ⛓ | user + Claude | Dec 4 |
 | F15 | Lean (guardian removal, OKX probe) | Claude | done (`chore/f15-lean`): guardian code, `DemoVault`, flags and tests removed (user asked Nov 30); README keeps one line on why; daily read-only OKX probe workflow, runs only with the repo's OKX secrets |
 | F16 | Final pass and submit | Claude + user | Dec 5–6 |
+| Landing page | One page for the submission access link (`docs/PLAN-landing.md`) | Claude + user | built on `feat/landing` (`apps/landing`, Vite + React, 11 design tests, JS 191 KB gzip); not pushed or deployed. Still to do: the Telegram screenshot (user), the Vercel project (user), the README "Website" link once deployed |
 
 **Time:** about 30 h of Claude work plus the user's outreach. It fits by Dec 6 at about 4–5 h a day.
 
