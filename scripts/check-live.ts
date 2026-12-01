@@ -22,4 +22,4 @@ for (const s of sandbox.self.HF_CONFIG?.sites ?? []) {
     bad++;
   }
 }
-process.exit(bad ? 1 : 0);
+process.exitCode = bad ? 1 : 0;
