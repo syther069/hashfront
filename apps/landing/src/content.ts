@@ -6,9 +6,10 @@ export const GITHUB = "https://github.com/syther069/hashfront";
 export const blob = (path: string) => `${GITHUB}/blob/main/${path}`;
 
 export const LINKS = {
-  status: "https://hashfront-status.vercel.app",
+  status: "https://status.hashfront.site",
   verifiedCopy: "https://4-2-409.tapekit.org/",
   github: GITHUB,
+  x: "https://x.com/hashfront_OKX",
   readme: `${GITHUB}#readme`,
   protect: `${GITHUB}#run-it-yourself`,
   // there is no GitHub Release yet, so the Guard link goes to its README (install steps)

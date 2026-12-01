@@ -9,6 +9,8 @@ export interface WhereItem {
   shot: React.ReactNode;
   /** the same screen with a real alt text, shown inside the row on narrow screens */
   inlineShot: React.ReactNode;
+  /** links or notes that must stay reachable: the wide-screen panel is aria-hidden, so nothing focusable may live in a shot */
+  extra?: React.ReactNode;
 }
 
 /** The ground behind the list changes with the row in focus. Light text keeps AA contrast on all three. */
@@ -59,6 +61,7 @@ export function WhereList({ id, heading, items }: { id: string; heading: React.R
                     <h3 className="mt-4 text-[clamp(1.75rem,3.4vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.025em]">{item.title}</h3>
                   </div>
                   <p className="mt-3 max-w-xl text-base leading-relaxed text-[var(--text)]">{item.body}</p>
+                  {item.extra && <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[var(--ink)]">{item.extra}</div>}
                   <div className="mt-6 overflow-hidden rounded-[var(--r-panel)] bg-[var(--base)] lg:hidden">{item.inlineShot}</div>
                 </li>
               ))}

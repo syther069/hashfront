@@ -193,11 +193,7 @@ function FactPanel() {
         <li>Telegram, for the team.</li>
         <li>An onchain TapeSend message with fixed text and no links.</li>
       </ul>
-      <p className="text-sm text-[var(--muted)]">Real proof: the Nov 30 alert and all-clear transactions on OKLink.</p>
-      <p className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-        <AnimatedLink href={LINKS.alertTx} className="text-[var(--ink)]">Alert tx</AnimatedLink>
-        <AnimatedLink href={LINKS.allClearTx} className="text-[var(--ink)]">All-clear tx</AnimatedLink>
-      </p>
+      <p className="text-sm text-[var(--muted)]">Real proof: the Nov 30 alert and all-clear transactions on OKLink (linked under the text).</p>
     </div>
   );
 }
@@ -230,6 +226,12 @@ const FEATURES: WhereItem[] = [
     body: "Telegram plus an onchain TapeSend alert with fixed text and no links, so the alert itself can't be phished.",
     shot: <FactPanel />,
     inlineShot: <div className="aspect-[16/10] min-h-64"><FactPanel /></div>,
+    extra: (
+      <>
+        <AnimatedLink href={LINKS.alertTx} className="py-2">Alert tx on OKLink</AnimatedLink>
+        <AnimatedLink href={LINKS.allClearTx} className="py-2">All-clear tx on OKLink</AnimatedLink>
+      </>
+    ),
   },
   {
     mark: <Prohibition aria-hidden className={ICON} />,
@@ -382,6 +384,7 @@ function Footer() {
         <li><AnimatedLink href={LINKS.verifiedCopy} className="py-2">Verified copy</AnimatedLink></li>
         <li><AnimatedLink href={LINKS.github} className="py-2"><Github aria-hidden className="mr-1 size-4" />GitHub</AnimatedLink></li>
         <li><AnimatedLink href={LINKS.readme} className="py-2">README</AnimatedLink></li>
+        <li><AnimatedLink href={LINKS.x} className="py-2">X</AnimatedLink></li>
       </ul>
       <p className="mt-6">Some motion adapted from <AnimatedLink href="https://skiper-ui.com" className="text-[var(--text)]">Skiper UI</AnimatedLink> (skiper-ui.com), free version. Icons: <AnimatedLink href="https://iconoir.com" className="text-[var(--text)]">Iconoir</AnimatedLink> (MIT).</p>
     </footer>
