@@ -34,6 +34,7 @@ jobs:
         run: |
           npm run build -w apps/demo-dapp
           npm run build -w apps/web
+          npm run build -w apps/landing
       - name: Pre-flight both builds for DeWEB
         run: |
           node packages/cli/src/main.ts preflight apps/demo-dapp/dist

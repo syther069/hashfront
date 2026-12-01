@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+/*
+ * Hashfront landing design tokens, copied from the status page (apps/web/src/style.css).
+ * Colour: three palette colours at 60 / 30 / 10: --base (canvas), --surface (cards), --accent (the primary action and key
+ * facts). Every other grey is a mix of those three. --bad and --good mean "alert" and "ok" only, never decoration.
+ * Type: Space Grotesk, a 1.25 scale. Space: an 8 px scale. Radius: 8 (controls), 16 (panels), 24 (large cards).
+ * Dark only. test/design.test.ts measures the contrast of every text pair that is used.
+ */
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("./fonts/SpaceGrotesk-Variable.ttf") format("truetype");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme static {
+  --base: #111114;
+  --surface: #2e2e33;
+  --accent: #9a9aa3;
+
+  --raised: color-mix(in srgb, var(--base) 60%, var(--surface));
+  --line: var(--surface);
+  --line-strong: color-mix(in srgb, var(--surface) 42%, var(--accent));
+  --ink: color-mix(in srgb, var(--accent) 55%, #fff);
+  --text: color-mix(in srgb, var(--accent) 80%, #fff);
+  --muted: var(--accent);
+  --primary-hover: color-mix(in srgb, var(--accent) 80%, #fff);
+  --surface-hover: color-mix(in srgb, var(--surface) 85%, var(--accent));
+  --ground-3: color-mix(in srgb, var(--surface) 50%, var(--raised));
+
+  --bad: #ff6b5e;
+  --good: #3fbf95;
+  --bad-tint: color-mix(in srgb, var(--base) 86%, var(--bad));
+
+  --fs-s: 0.8rem;
+  --fs-0: 1rem;
+  --fs-1: 1.25rem;
+  --fs-2: 1.563rem;
+  --fs-3: 1.953rem;
+  --fs-4: 2.441rem;
+  --fs-hero: clamp(2.5rem, 7vw, 5rem);
+
+  --r-ctl: 8px;
+  --r-panel: 16px;
+  --r-card: 24px;
+
+  --font-sans: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+html {
+  background: var(--base);
+  scroll-padding-top: 16px;
+}
+body {
+  margin: 0;
+  background: var(--base);
+  color: var(--text);
+  font: 400 var(--fs-0) / 1.5 var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.skip {
+  position: absolute;
+  left: 16px;
+  top: -64px;
+  z-index: 100;
+  padding: 8px 16px;
+  background: var(--accent);
+  color: var(--base);
+  border-radius: var(--r-ctl);
+}
+.skip:focus {
+  top: 8px;
+}
+
+/* Buttons: 44 px minimum height, base text on the accent fill for the primary action. */
+.btn {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 24px;
+  border: 1px solid transparent;
+  border-radius: var(--r-ctl);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 150ms, border-color 150ms;
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--base);
+}
+.btn-primary:hover {
+  background: var(--primary-hover);
+}
+.btn-secondary {
+  border-color: var(--line-strong);
+  background: var(--raised);
+  color: var(--ink);
+}
+.btn-secondary:hover {
+  background: var(--surface);
+}
+
+/* Screens that stack as you scroll (CardStack). Without script or with reduced motion they are a plain column. */
+.stack-stage {
+  position: relative;
+}
+.stack-frame {
+  display: grid;
+  gap: 24px;
+  max-width: 1024px;
+  margin: 0 auto;
+}
+.stack-card {
+  display: flex;
+  flex-direction: column;
+}
+.stack-shot {
+  aspect-ratio: 16 / 10;
+}
+.stack-stage[data-pinned] {
+  height: calc(var(--cards) * 100svh);
+}
+.stack-stage[data-pinned] .stack-frame {
+  position: sticky;
+  top: 0;
+  display: block;
+  width: min(100% - 32px, 1024px);
+  height: 100svh;
+  overflow: hidden;
+}
+.stack-stage[data-pinned] .stack-card {
+  position: absolute;
+  inset: 72px 0 24px;
+  will-change: transform;
+}
+.stack-stage[data-pinned] .stack-shot {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

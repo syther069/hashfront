@@ -328,6 +328,7 @@ The official criteria and the FAQ say that judges score "the potential to expand
 | F15 | Lean (guardian removal, OKX probe) | Claude | done (`chore/f15-lean`): guardian code, `DemoVault`, flags and tests removed (user asked Nov 30); README keeps one line on why; daily read-only OKX probe workflow, runs only with the repo's OKX secrets |
 | F16 | Final pass and submit | Claude + user | Dec 5–6 |
 | U1 | Status page UX pass | Claude | done (`feat/status-ux`): reviewed against the Vercel Web Interface Guidelines; fixed the copy button covering the text under it, the 4-line phone headline, the orphan card at 768 px, the evidence cards sitting above the approvals check during an alert, the empty hero gap, the 2x taller approvals block on phones, and missing input attributes, live regions, touch and hover states. Tokens unchanged. Not applied: Title Case headings (the page and its tests use sentence case) |
+| Landing page | One page for the submission access link (`docs/PLAN-landing.md`) | Claude + user | built on `feat/landing` (`apps/landing`, Vite + React, 11 design tests, JS 191 KB gzip); not pushed or deployed. Still to do: the Telegram screenshot (user), the Vercel project (user), the README "Website" link once deployed |
 
 **Time:** about 30 h of Claude work plus the user's outreach. It fits by Dec 6 at about 4–5 h a day.
 
