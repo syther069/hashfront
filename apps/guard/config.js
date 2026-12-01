@@ -8,7 +8,7 @@ self.HF_CONFIG = {
       origin: "https://demo.hashfront.site",
       statusUrl: "https://hashfront.site/api/status",
       verifiedCopyUrl: "https://4-2-409.tapekit.org/",
-      statusPageUrl: "https://hashfront.site/",
+      statusPageUrl: "https://hashfront.site/status/",
     },
   ],
 };

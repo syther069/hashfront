@@ -2,5 +2,9 @@
   "installCommand": "npm ci",
   "buildCommand": "node scripts/vercel-build.mjs",
   "outputDirectory": "public",
-  "redirects": [{ "source": "/landing", "destination": "/landing/", "permanent": false }]
+  "redirects": [
+    { "source": "/", "destination": "/landing/", "permanent": false },
+    { "source": "/landing", "destination": "/landing/", "permanent": false },
+    { "source": "/status", "destination": "/status/", "permanent": false }
+  ]
 }

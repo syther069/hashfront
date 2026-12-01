@@ -6,7 +6,7 @@ export const GITHUB = "https://github.com/syther069/hashfront";
 export const blob = (path: string) => `${GITHUB}/blob/main/${path}`;
 
 export const LINKS = {
-  status: "https://hashfront.site",
+  status: "https://hashfront.site/status/",
   verifiedCopy: "https://4-2-409.tapekit.org/",
   github: GITHUB,
   x: "https://x.com/hashfront_OKX",
