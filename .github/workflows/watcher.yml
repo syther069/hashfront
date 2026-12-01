@@ -1,0 +1,80 @@
+name: Hosted watcher
+
+# Keeps the Hashfront watcher running through judging. Every 6 hours a run starts and checks the protected site every
+# 30 s for about 5 h 50 min. Limits (also in the README): GitHub's schedule can drift by minutes, and the gap between two
+# runs can be a few minutes, so this is not a continuous watch. A stopped watcher looks the same as no alert.
+#
+# Secrets (Settings > Secrets and variables > Actions): OKX_API_KEY, OKX_SECRET_KEY, OKX_API_PASSPHRASE,
+# TELEGRAM_BOT_TOKEN, HASHFRONT_PRIVATE_KEY (the reporter key, a burner with a little OKB only).
+# Variables: WATCHER_TELEGRAM_CHAT (chat id, optional), WATCHER_MAINNET_ALERTS = true (the switch for onchain
+# TapeSend alerts; each alert is a mainnet transaction, so it stays off until the owner turns it on).
+# Without any of them the run still watches and logs, it just sends nothing.
+on:
+  schedule:
+    - cron: "5 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hosted-watcher
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      SITE: https://demo.hashfront.site/
+      OKX_API_KEY: ${{ secrets.OKX_API_KEY }}
+      OKX_SECRET_KEY: ${{ secrets.OKX_SECRET_KEY }}
+      OKX_API_PASSPHRASE: ${{ secrets.OKX_API_PASSPHRASE }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      HASHFRONT_PRIVATE_KEY: ${{ secrets.HASHFRONT_PRIVATE_KEY }}
+      TELEGRAM_CHAT: ${{ vars.WATCHER_TELEGRAM_CHAT }}
+      MAINNET_ALERTS: ${{ vars.WATCHER_MAINNET_ALERTS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Restore alert state and baseline
+        uses: actions/cache/restore@v4
+        with:
+          path: .watcher
+          key: watcher-state-${{ github.run_id }}
+          restore-keys: watcher-state-
+      - name: Watch for 5 h 50 min
+        shell: bash
+        run: |
+          set -u
+          mkdir -p .watcher
+          gate=$(node -p "require('./hashfront.example.json').gate")
+          name=$(node -p "require('./hashfront.example.json').name")
+          builder=$(node -p "require('./hashfront.example.json').builderCode || ''")
+          [ -n "$builder" ] && export HASHFRONT_BUILDER_CODE="$builder"
+          args=(packages/watcher/src/main.ts --site "$SITE" --gate "$gate" --network xlayer --manifests manifests
+                --state .watcher/signals.json --name "$name" --alert-state .watcher/alerts.json --interval 30)
+          if [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${TELEGRAM_CHAT:-}" ]; then args+=("--telegram-chat=$TELEGRAM_CHAT"); fi
+          if [ "${MAINNET_ALERTS:-}" = "true" ] && [ -n "${HASHFRONT_PRIVATE_KEY:-}" ]; then args+=(--tapesend-to self --alerts-mainnet); fi
+          echo "alerts: telegram=$([ -n "${TELEGRAM_CHAT:-}" ] && [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && echo on || echo off) tapesend=$([ "${MAINNET_ALERTS:-}" = "true" ] && echo on || echo off)"
+          # 124 is the expected end (timeout), anything else is a real failure
+          timeout 21000 node "${args[@]}" | tee .watcher/watch.jsonl || code=$?
+          [ "${code:-0}" -eq 124 ] || [ "${code:-0}" -eq 0 ] || exit "$code"
+      - name: Save alert state and baseline
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .watcher
+          key: watcher-state-${{ github.run_id }}
+      - name: Keep the log (no secrets in it)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: watch-log-${{ github.run_id }}
+          path: .watcher/watch.jsonl
+          retention-days: 14
+          if-no-files-found: ignore

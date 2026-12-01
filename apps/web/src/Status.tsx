@@ -364,6 +364,11 @@ function WatcherHealth({ s }: { s: Snapshot }) {
         false alarms from real runs are in the{" "}
         <a href={METRICS_URL} target="_blank" rel="noopener noreferrer">metrics report</a>.
       </p>
+      <p className="muted" data-testid="hosted-watcher">
+        A hosted watcher runs on GitHub Actions in six-hour runs; see the{" "}
+        <a href="https://github.com/syther069/hashfront/actions/workflows/watcher.yml" target="_blank" rel="noopener noreferrer">latest runs</a>.
+        The schedule can drift by minutes, so the runs are not back to back.
+      </p>
     </div>
   );
 }

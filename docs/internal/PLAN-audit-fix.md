@@ -344,6 +344,8 @@ Copy that.
 
 ## P0-7. Keep the watcher online through judging (decision needed)
 
+**Status (Dec 1):** option 1 built on `feat/hosted-watcher`: `.github/workflows/watcher.yml` (6-hourly, 5 h 50 min each, state in `actions/cache`), status-page line, README limit. Not enabled until the user adds the secrets; onchain alerts need `WATCHER_MAINNET_ALERTS=true` and the user's "go".
+
 The OKX AI Genesis review delisted entries that were **offline at review time**. Our README already admits "a stopped watcher looks the same as no alert". During judging (Dec 7–about Dec 21) the watcher must run.
 
 **Options (ask the user; recommended first):**
