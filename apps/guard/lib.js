@@ -92,7 +92,8 @@
 
   /**
    * The protected site whose origin is `origin`, or null. An entry counts only when its origin is an exact origin
-   * (no path) and its URLs are https, so a typo in config.js cannot point a site at a wrong feed.
+   * (no path) and its feed URL is http(s) (plain http only for the local e2e test), so a typo in config.js cannot point
+   * a site at a wrong feed.
    */
   function siteFor(config, origin) {
     const sites = config && Array.isArray(config.sites) ? config.sites : [];
