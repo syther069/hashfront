@@ -233,6 +233,7 @@ hashfront init --site https://app.example.org --maintainers 0xM1,0xM2,0xM3 \
   - **Uploader (CI):** it can only stage bytes the maintainers approved.
   - **Reporter (watcher):** it can raise a false alarm or a false all-clear, never send users anywhere. A stolen reporter key can raise a warning banner, never block signing on a matching site: the Guard blocks only when the status server sees a mismatch now, or its own check of the page fails.
   - **One maintainer:** it can freeze or cancel, but not ship a release alone.
+- **Feed domain:** The feed must live on a different registrable domain than the protected site, so a registrar takeover can't fake both. The Guard refuses a config entry that breaks this (`siteFor` in `apps/guard/lib.js`, unit-tested).
 - **Rotation:** two maintainers can replace the third, the uploader or the reporter. All three can migrate the site to a new gate.
 - **Rate limit:** `/api/approvals` and `/api/tx-scan` are limited to 30 requests a minute per IP (`RATE_LIMIT_PER_MIN`; the IP comes from Vercel's `x-real-ip` header). The count is held per server instance, so it stops a single script, not a distributed one. A Vercel Firewall rule can add a global limit (`docs/PLAN-f11.md` §5).
 - **What the watcher can't do:** it sees one vantage point and needs the release manifests. "No open alert" means no alert was reported; it is not a live check, and a stopped watcher looks the same. A Cloudflare-modified page is reported as `CDN_MODIFIED` to the team and never shown as safe.

@@ -6,7 +6,7 @@
   "permissions": [],
   "host_permissions": [
     "https://demo.hashfront.site/*",
-    "https://hashfront.site/*"
+    "https://hashfront-status.vercel.app/*"
   ],
   "background": {
     "service_worker": "bg.js"

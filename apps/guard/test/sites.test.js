@@ -32,6 +32,15 @@ test("siteFor ignores malformed entries: an origin with a path, a missing or non
   assert.equal(siteFor(config, "https://e.example"), null);
 });
 
+test("siteFor refuses a feed on the same registrable domain as the site, but allows a local address", () => {
+  const same = { origin: "https://demo.example.org", statusUrl: "https://example.org/api/status" };
+  const other = { origin: "https://demo.example.org", statusUrl: "https://feed.vercel.app/api/status" };
+  const local = { origin: "http://127.0.0.1:5000", statusUrl: "http://127.0.0.1:5000/api/status" };
+  assert.equal(siteFor({ sites: [same] }, "https://demo.example.org"), null);
+  assert.equal(siteFor({ sites: [other] }, "https://demo.example.org"), other);
+  assert.equal(siteFor({ sites: [local] }, "http://127.0.0.1:5000"), local);
+});
+
 test("manifestPatterns lists each site's pages and each feed host once", () => {
   assert.deepEqual(manifestPatterns({ sites: [A, B, { ...A }] }), {
     matches: ["https://a.example/*", "https://b.example/*"],

@@ -90,6 +90,12 @@
     return { ok: unknown.length === 0, unknown: unknown.slice(0, 10) };
   }
 
+  /** Last two labels of a host ("hashfront.site"), or the host itself for an IP or localhost (local e2e only). */
+  function registrableDomain(host) {
+    if (/^[\d.]+$/.test(host) || host.includes(":") || host === "localhost") return host;
+    return host.split(".").slice(-2).join(".");
+  }
+
   /**
    * The protected site whose origin is `origin`, or null. An entry counts only when its origin is an exact origin
    * (no path) and its feed URL is http(s) (plain http only for the local e2e test), so a typo in config.js cannot point
@@ -107,6 +113,16 @@
       }
       if (o.origin !== s.origin || s.origin !== origin) continue;
       if (!/^https?:\/\//.test(s.statusUrl)) continue;
+      // The feed must not share a registrable domain with the site: a registrar takeover could fake both.
+      // Exception: a local address (the e2e test), which has no registrar.
+      let f;
+      try {
+        f = new URL(s.statusUrl);
+      } catch {
+        continue;
+      }
+      const local = /^[\d.]+$/.test(o.hostname) || o.hostname === "localhost" || o.hostname.includes(":");
+      if (!local && registrableDomain(f.hostname) === registrableDomain(o.hostname)) continue;
       return s;
     }
     return null;

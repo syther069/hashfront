@@ -12,6 +12,7 @@
     "test": "npm test --workspaces --if-present",
     "pack:guard": "node scripts/guard-manifest.ts --check && node scripts/pack-guard.ts",
     "guard:manifest": "node scripts/guard-manifest.ts",
+    "check:live": "node scripts/check-live.ts",
     "typecheck": "tsc -p tsconfig.json && npm run typecheck --workspaces --if-present"
   },
   "devDependencies": {
