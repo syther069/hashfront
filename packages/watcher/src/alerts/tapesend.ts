@@ -2,7 +2,7 @@
 // from the protocol's own TapeSend identity, with fixed text decided on chain.
 import { decodeEventLog, encodeFunctionData, hexToString, isHex, parseAbi, type Hex } from "viem";
 import { releaseGateAbi } from "@hashfront/cli/abi";
-import { sendGateTx, type Context } from "@hashfront/cli/context";
+import type { Context } from "@hashfront/cli/context";
 import { sendViaGateway } from "./gateway.ts";
 import type { OkxClient } from "@hashfront/okx/client";
 import type { AlertKind } from "./incident.ts";
@@ -51,7 +51,8 @@ export interface TapeSendResult {
 }
 
 /**
- * Sends alert(kind, observed, to) with the reporter key; resolves once the Alert event is on chain.
+ * Sends alert(kind, observed, to) with the reporter key. Resolves once it is broadcast and mined, or broadcast and
+ * still unconfirmed after RECEIPT_WAIT_MS (then without counts); throws only if nothing was sent or it reverted.
  *
  * With an OKX client the alert goes through the OKX Onchain Gateway: OKX simulates it first, prices it, and the
  * locally signed bytes are broadcast through OKX and the RPC at the same time. Same bytes, same hash: whichever
@@ -61,26 +62,39 @@ export interface TapeSendResult {
 export async function sendTapeSend(ctx: Context, kind: AlertKind, observed: Hex, to: Hex[], okx?: OkxClient): Promise<TapeSendResult> {
   let sent: { tx: Hex; route: TapeSendResult["route"]; orderId?: string } | undefined;
   if (okx) sent = await sendViaGateway(ctx, okx, ctx.gate, encodeFunctionData({ abi: releaseGateAbi, functionName: "alert", args: [kind, observed, to] }));
-  if (!sent) {
-    const quiet: Context = { ...ctx, log: () => {} }; // keep stdout one JSON line per check
-    sent = { tx: await sendGateTx(quiet, "alert", [kind, observed, to], "alert"), route: "rpc" };
-  }
+  if (!sent) sent = { tx: await broadcastAlert(ctx, kind, observed, to), route: "rpc" };
   const { tx } = sent;
   const base = { tx, route: sent.route, ...(sent.orderId ? { orderId: sent.orderId } : {}) };
-  // From here on the alert is sent: never throw, or the next check would send a second onchain alert.
+  // From here on the alert is out. A slow receipt is not a failure: throwing would make the next check send a second
+  // onchain alert. Only a mined revert throws, because then no alert landed and a retry is right.
+  let receipt;
   try {
-    const receipt = await ctx.publicClient.getTransactionReceipt({ hash: tx });
-    for (const log of receipt.logs) {
-      if (log.address.toLowerCase() !== ctx.gate.toLowerCase()) continue;
-      try {
-        const ev = decodeEventLog({ abi: releaseGateAbi, data: log.data, topics: log.topics });
-        if (ev.eventName === "Alert") return { ...base, delivered: ev.args.delivered, failed: ev.args.failed };
-      } catch {
-        // another gate event
-      }
-    }
+    receipt = await ctx.publicClient.waitForTransactionReceipt({ hash: tx, timeout: RECEIPT_WAIT_MS });
   } catch {
-    // counts unavailable
+    return base; // not confirmed in time: counts unavailable
+  }
+  if (receipt.status !== "success") throw new Error(`alert transaction ${tx} reverted`);
+  for (const log of receipt.logs) {
+    if (log.address.toLowerCase() !== ctx.gate.toLowerCase()) continue;
+    try {
+      const ev = decodeEventLog({ abi: releaseGateAbi, data: log.data, topics: log.topics });
+      if (ev.eventName === "Alert") return { ...base, delivered: ev.args.delivered, failed: ev.args.failed };
+    } catch {
+      // another gate event
+    }
   }
   return base;
+}
+
+/** How long one alert waits for its receipt before the check moves on; the alert stays sent either way. */
+export const RECEIPT_WAIT_MS = 120_000;
+
+/**
+ * The plain RPC path: simulates (a revert surfaces before any gas is spent), then broadcasts and returns the hash
+ * WITHOUT waiting, so the caller can treat a slow receipt as sent. The wallet client adds the builder-code suffix.
+ */
+async function broadcastAlert(ctx: Context, kind: AlertKind, observed: Hex, to: Hex[]): Promise<Hex> {
+  if (!ctx.walletClient || !ctx.account) throw new Error("TapeSend alerts need a signer");
+  const { request } = await ctx.publicClient.simulateContract({ address: ctx.gate, abi: releaseGateAbi, functionName: "alert", args: [kind, observed, to], account: ctx.account });
+  return ctx.walletClient.writeContract(request);
 }

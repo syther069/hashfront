@@ -17,8 +17,8 @@ export interface GatewaySent {
  * at the same time. Same bytes, same hash: whichever path is faster wins, the other is a harmless duplicate.
  *
  * Returns undefined (so the caller uses its own RPC path) for anything that fails BEFORE the transaction is
- * broadcast. After broadcast it only waits: the transaction is out, so falling back would send it twice.
- * Throws if the mined transaction reverted.
+ * broadcast. After broadcast it returns the hash without waiting: the transaction is out, so neither a fallback nor
+ * a retry may send it again.
  */
 export async function sendViaGateway(ctx: Context, okx: OkxClient, to: Address, call: Hex): Promise<GatewaySent | undefined> {
   const account = ctx.account;
@@ -49,8 +49,7 @@ export async function sendViaGateway(ctx: Context, okx: OkxClient, to: Address, 
     // seen these exact bytes; otherwise the fallback would take the next nonce and send a second transaction.
     if (!(await seen(ctx, tx))) return undefined;
   }
-  const receipt = await ctx.publicClient.waitForTransactionReceipt({ hash: tx, timeout: 120_000 });
-  if (receipt.status !== "success") throw new Error(`transaction ${tx} reverted`);
+  // The caller waits for the receipt: from here on the transaction is out, and a receipt timeout must not resend it.
   const orderId = viaOkx.status === "fulfilled" ? viaOkx.value[0]?.orderId : undefined;
   return { tx, route: "okx-gateway+rpc", ...(orderId ? { orderId } : {}) };
 }

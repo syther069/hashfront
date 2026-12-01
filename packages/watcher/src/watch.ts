@@ -118,8 +118,10 @@ export async function watchLoop(ctx: Context, cfg: WatchConfig, opts: LoopOption
     }
     const wait = Math.max(0, opts.intervalMs - (Date.now() - started));
     await new Promise<void>((resolve) => {
-      const t = setTimeout(resolve, wait);
-      opts.signal?.addEventListener("abort", () => (clearTimeout(t), resolve()), { once: true });
+      // the listener is removed when the wait ends, or a weeks-long run would pile one up per check
+      const onAbort = () => (clearTimeout(t), resolve());
+      const t = setTimeout(() => (opts.signal?.removeEventListener("abort", onAbort), resolve()), wait);
+      opts.signal?.addEventListener("abort", onAbort, { once: true });
     });
   }
 }
