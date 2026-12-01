@@ -63,7 +63,7 @@ export function CopyField({ value, shown, label }: { value: string; shown?: stri
   const [copied, setCopied] = useState(false);
   return (
     <span className="copyfield">
-      <code title={value}>{shown ?? value}</code>
+      <code title={value} translate="no">{shown ?? value}</code>
       <button
         type="button"
         className="icon-only"
@@ -76,7 +76,7 @@ export function CopyField({ value, shown, label }: { value: string; shown?: stri
           }, () => undefined);
         }}
       >
-        {copied ? <Check size={18} /> : <Copy size={18} />}
+        {copied ? <Check size={16} /> : <Copy size={16} />}
       </button>
     </span>
   );

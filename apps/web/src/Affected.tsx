@@ -49,6 +49,10 @@ export function Affected({ target, alertOpen }: { target: Target; alertOpen: boo
         <input
           id="affected-address"
           className="addr"
+          name="wallet-address"
+          autoComplete="off"
+          autoCapitalize="off"
+          spellCheck={false}
           placeholder={connected ?? "0x… your wallet address"}
           value={typed}
           onChange={(e) => setTyped(e.target.value.trim())}
@@ -56,8 +60,8 @@ export function Affected({ target, alertOpen }: { target: Target; alertOpen: boo
         />
         {!connected && <ConnectButton />}
       </div>
-      {note.done && <p className="good small" data-testid="revoke-all-done">{note.done}</p>}
-      {note.error && <p className="error small" data-testid="revoke-all-error">{note.error}</p>}
+      {note.done && <p className="good small" role="status" data-testid="revoke-all-done">{note.done}</p>}
+      {note.error && <p className="error small" role="alert" data-testid="revoke-all-error">{note.error}</p>}
       {address && q.isPending && (
         <p className="muted" role="status">
           <Dots small /> Asking OKX for approvals of {short(address)}…
@@ -104,7 +108,9 @@ function ApprovalTable({ rows, target, owner, wrongChain, canRevoke, onNote }: {
             <th>Spender</th>
             <th>Amount</th>
             <th>Risk</th>
-            <th />
+            <th>
+              <span className="sr-only">Action</span>
+            </th>
           </tr>
         </thead>
         <tbody>
