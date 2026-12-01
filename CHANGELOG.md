@@ -2,6 +2,12 @@
 
 Hashfront for X Layer TapeOut Accelerate. Dates are 2026. This is written for the v1.0.0 release notes; nothing here is claimed that is not in the repository and tested.
 
+## Unreleased (Dec 1)
+- Changed: hosts moved to hashfront.site (landing, status, demo).
+- Added: DNS drill on mainnet (`docs/evidence-dns-drill.md`).
+- Fixed: Guard feed site (`HASHFRONT_SITE`) and feed domain (`hashfront-status.vercel.app`, a different registrable domain).
+- Fixed: README and landing claims (interviews, demo type, test count, "planned" second vantage point).
+
 ## Unreleased (fixes, Nov 30)
 
 ### Removed
@@ -38,7 +44,7 @@ Hashfront for X Layer TapeOut Accelerate. Dates are 2026. This is written for th
 - `ApprovalRisk` has a new top level, `attacker`.
 
 ### Not done, on purpose
-- No own domain, so CT, registry and DNSSEC signals cannot show a hijack on `*.vercel.app`; they are tested on fixtures and read-only `example.org` lookups.
+- Registrar takeover, nameserver change and DNSSEC removal are not exercised live; they are tested on fixtures and read-only `example.org` lookups. (We own `hashfront.site` since Dec 1; the DNS drill is in `docs/evidence-dns-drill.md`.)
 - A second vantage point (A3) was cut after the review.
 - The guardian pause (C2) is a fork-only experiment: it is not deployed anywhere and the watcher refuses it on mainnet.
 

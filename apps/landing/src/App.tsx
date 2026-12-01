@@ -7,7 +7,7 @@ import { FrameZoom } from "./components/frame-zoom.tsx";
 import { RemembersList } from "./components/remembers-list.tsx";
 import { Shot } from "./components/shot.tsx";
 import { WhereList, type WhereItem } from "./components/where-list.tsx";
-import { BUILT_ON, INCIDENTS, INCIDENT_CAUTION, LINKS, PITCH, PLANS, PROBLEM_RULES } from "./content.ts";
+import { BUILT_ON, INCIDENTS, INCIDENT_CAUTION, LINKS, PITCH, PLANS, PROBLEM_RULES, UNIT_TESTS } from "./content.ts";
 
 const TEST_RUN = "From our test run (mock data)";
 
@@ -122,7 +122,7 @@ function Proof() {
           <p>100 % schedule uptime. One run and one declared drill are too little to claim a false-alarm rate, so we don't.</p>
         </StatCard>
         <StatCard title="Open source, MIT, tested" href={LINKS.github} linkLabel="Source on GitHub">
-          <p>261 unit tests and 53 Foundry tests (41 without the fork tests).</p>
+          <p>{UNIT_TESTS} unit tests and 53 Foundry tests (41 without the fork tests).</p>
           <p>End-to-end: watcher 7, web 15, Guard 11.</p>
         </StatCard>
         <StatCard title="Built on">
@@ -306,7 +306,7 @@ const FAQ = [
   },
   {
     title: "What does it catch?",
-    body: "A host or domain serving a changed app. Our live demo is a hosting compromise on vercel.app, not a DNS hijack: the certificate, registry and DNSSEC signals need a domain you control, and they are tested here on recorded responses only.",
+    body: "A host or domain serving a changed app. Two live demos on mainnet: a hosting compromise (a bad build on hashswap-demo.vercel.app) and a DNS drill on swap.hashfront.site on Dec 1, where we repointed the record in our own DNS panel and the onchain alert was mined about 60 s later. A registrar takeover, a nameserver change and DNSSEC removal are tested on recorded responses only.",
   },
   {
     title: "How is this different from monitoring tools?",
