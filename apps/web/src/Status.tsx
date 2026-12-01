@@ -87,10 +87,13 @@ export function Status({ target }: { target: Target }) {
   const suspects = siteData?.status === "alert" ? siteData.suspects : [];
   const pending = s ? s.releases.filter((r) => r.status === "pending") : [];
 
+  // The proof sits right under a calm status; during an alert it moves below "What to do now", so the action comes first.
+  const evidence = s && <Evidence s={s} site={site} siteData={siteData} now={now} onRetry={() => void site.refetch()} />;
+
   return (
     <>
       <StatusHero view={view} copyUrl={copyUrl} onRetry={retry} chainFetchedAt={q.dataUpdatedAt || undefined} siteCheckedAt={siteData ? Date.parse(siteData.checkedAt) : undefined} now={now} />
-      {s && <Evidence s={s} site={site} siteData={siteData} now={now} onRetry={() => void site.refetch()} />}
+      {!urgent && evidence}
 
       {s && (
         <section className="zone" data-testid="visitors" aria-labelledby="visitors-h">
@@ -103,6 +106,8 @@ export function Status({ target }: { target: Target }) {
           <Affected target={target} alertOpen={urgent} />
         </section>
       )}
+
+      {urgent && evidence}
 
       {s && (
         <section className="zone maintainers-zone" data-testid="maintainers" aria-labelledby="maint-h">
@@ -427,7 +432,7 @@ function TapeSendInbox({ container, chainId }: { container: string; chainId: num
       <label className="field-label" htmlFor="tapesend-container">
         Your container address
       </label>
-      <input id="tapesend-container" className="addr" value={addr} onChange={(e) => setAddr(e.target.value)} placeholder="0x… your DeWEB container" spellCheck={false} autoComplete="off" data-testid="tapesend-container" />
+      <input id="tapesend-container" className="addr" value={addr} onChange={(e) => setAddr(e.target.value)} name="deweb-container" placeholder="0x… your DeWEB container" spellCheck={false} autoComplete="off" autoCapitalize="off" data-testid="tapesend-container" />
       {addr.trim() && !theirs && <p className="error small">That is not a 0x address of 40 hex characters.</p>}
       {theirs && (
         <p className="small">
@@ -575,7 +580,7 @@ function Badge({ target }: { target: Target }) {
   const [copied, setCopied] = useState(false);
   return (
     <section className="subsection">
-      <h3>"Protected by Hashfront" badge</h3>
+      <h3>“Protected by Hashfront” badge</h3>
       <p className="muted">
         Shows the live release and any open alert, read from chain. Put it on your site, and pin the status link (not the badge) in Telegram. During a hijack
         the attacker controls your site and can remove or fake the badge, so the pinned link and the verified copy are what users should rely on.

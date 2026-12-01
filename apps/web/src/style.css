@@ -889,8 +889,17 @@ th.num {
 .copyfield {
   gap: var(--s0);
 }
+/* the copy button keeps its 44 px target, but rests as a bare icon: no box, so it reads as small as the text beside it */
 .copyfield button.icon-only {
   margin: -8px 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+.copyfield button.icon-only:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
 }
 .ev-block h2 {
   display: flex;
@@ -957,4 +966,81 @@ th.num {
 }
 .tip.tip-hidden .tip-bubble {
   display: none;
+}
+
+/* status page UX pass (Vercel web interface guidelines): no overlap, calmer phone hierarchy, hover and touch states */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+a,
+button,
+summary,
+input {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+.card[id] {
+  scroll-margin-top: var(--s2);
+}
+/* a hero with no action leaves no empty gap before the freshness line */
+.hero-actions:empty {
+  display: none;
+}
+/* folds answer the pointer too: hover lifts the summary, and its corners follow the panel */
+.fold:not([open]) > summary {
+  border-radius: var(--r-panel);
+}
+.fold[open] > summary {
+  border-radius: var(--r-panel) var(--r-panel) 0 0;
+}
+.fold > summary:hover {
+  background: color-mix(in srgb, var(--raised) 88%, var(--accent));
+}
+/* three evidence cards: on mid widths two columns would orphan the third, so it takes the full row */
+@media (min-width: 528px) and (max-width: 815px) {
+  .ev-block:last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 640px) {
+  /* the headline and the icon share a 311 px line: a smaller headline keeps it to two lines, not four */
+  .hero h1 {
+    font-size: var(--fs-2);
+  }
+  .hero-head {
+    gap: var(--s1);
+  }
+  .hero-head .icon {
+    width: 28px;
+    height: 28px;
+  }
+  /* one approval = token, spender and amount on one line, then the risk and the action: about half the height */
+  table.stack tr {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: var(--s1) var(--s3);
+  }
+  table.stack td:nth-child(n + 4) {
+    grid-column: 1 / -1;
+  }
+  table.stack td:empty {
+    display: none;
+  }
+  /* the risk tint fills the whole approval block, not three separate cells with gaps between them */
+  table.stack tr {
+    padding: var(--s1);
+  }
+  table.stack tr[class*="risk-"] td {
+    background: transparent;
+  }
+  table.stack tr.risk-attacker,
+  table.stack tr.risk-flagged,
+  table.stack tr.risk-eoa {
+    background: var(--bad-tint);
+  }
 }
