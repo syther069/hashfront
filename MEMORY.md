@@ -122,7 +122,7 @@ Durable facts and decisions for Hashfront. Update this file whenever something i
   - **In a browser:** https://4-2-409.tapekit.org/ redirects to `releases/v1/index.html` and HashSwap renders ("Release v1").
 - **Hosting (N2/N3, Nov 20), on Vercel account syther069 (Hobby), deployed with the Vercel CLI from `C:\OKX hackathon\deploy\<project>` (outside the repo):**
   - **Normal site:** https://hashswap-demo.vercel.app/ serves exactly the v1 bytes. A watcher `--once` against mainnet says MATCH.
-  - **Status page:** https://hashfront-status.vercel.app/ is built with `VITE_GATE=0xAF96…80F6 VITE_NETWORK=xlayer`. It reads v1, 3/3 approvals and the 32-row table of circuit #4 from mainnet. The badge says "Protected by Hashfront · v1" and ignores a `?gate=` override.
+  - **Status page:** https://hashfront-status.vercel.app/ (Dec 1: now https://hashfront.site/status/) is built with `VITE_GATE=0xAF96…80F6 VITE_NETWORK=xlayer`. It reads v1, 3/3 approvals and the 32-row table of circuit #4 from mainnet. The badge says "Protected by Hashfront · v1" and ignores a `?gate=` override.
 - **Hijack rehearsal N5 (Nov 20), passed on mainnet:**
   - The first MISMATCH came 21 s after the hijack deploy, and the alert went out at 51 s: Telegram plus TapeSend tx `0xc9d874f5…`.
   - There was no repeat during the incident. The all-clear came after 3 MATCH checks: Telegram plus tx `0xe40bbd20…`.
@@ -161,7 +161,7 @@ Durable facts and decisions for Hashfront. Update this file whenever something i
 - **Burner wallets:** Foundry keystores `hashfront-deployer`, `hashfront-m1`, `-m2`, `-m3` (created Nov 19). Their public addresses are in `wallet-addresses.txt` (gitignored); all balances were 0 on Nov 19.
 - **X Layer testnet (1952):** has no TapeOut opener, SiteRegistry or TapeFun deployed (checked Nov 19), so fork mainnet instead.
 - **Foundry 1.7.1:** `forge-std` is vendored in `contracts/lib/forge-std`, without git metadata.
-- Nov 25: hashfront-status has Vercel env `HASHFRONT_SITE=https://hashswap-demo.vercel.app/` (non-secret, production). `/api/suspects` returns match/[] on the live v2 site. The deploy dir `deploy/hashfront-status` is a copy of `apps/web/dist` built with `VITE_GATE=0xAF96...80F6 VITE_NETWORK=xlayer`.
+- Nov 25: hashfront-status has Vercel env `HASHFRONT_SITE=https://hashswap-demo.vercel.app/` (Dec 1: moved to `https://demo.hashfront.site/`; the feed answers on `hashfront.site/api/status` and `hashfront-status.vercel.app/api/status`) (non-secret, production). `/api/suspects` returns match/[] on the live v2 site. The deploy dir `deploy/hashfront-status` is a copy of `apps/web/dist` built with `VITE_GATE=0xAF96...80F6 VITE_NETWORK=xlayer`.
 
 ## Nov 27: Vercel, OKX Connect, the live drill
 

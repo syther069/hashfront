@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { INCIDENTS, LINKS } from "../src/content.ts";
+import { INCIDENTS, LINKS, UNIT_TESTS } from "../src/content.ts";
 
 const css = readFileSync(path.join(import.meta.dirname, "../src/index.css"), "utf8");
 const start = css.indexOf("@theme static {");
@@ -115,4 +115,11 @@ test("the footer credits Skiper UI and Iconoir (animated-link, card-stack and PL
   const footer = app.slice(app.indexOf("function Footer()"));
   assert.match(footer, /Skiper UI/);
   assert.match(footer, /Iconoir/);
+});
+
+test("the unit-test count on the landing page is the one in the README", () => {
+  const readme = readFileSync(path.join(import.meta.dirname, "../../../README.md"), "utf8");
+  const m = /\| unit \(`npm test`\) \| (\d+) \|/.exec(readme);
+  assert.ok(m, "README has no unit-test row");
+  assert.equal(UNIT_TESTS, Number(m[1]));
 });

@@ -155,6 +155,8 @@ Do P0 in order. P1 only after every P0 task is merged. If time runs short, cut P
 
 ## P0-2. The Guard feed shares a domain with the site it protects (design flaw)
 
+**Status (Dec 1):** P0-1 done (feed `site` = `https://demo.hashfront.site`, `npm run check:live` ok, user set `HASHFRONT_SITE`; manual popup check pending). P0-2 code on `fix/guard-feed-domain`, pushed; PR not merged yet.
+
 **What is wrong:**
 - The protected site is `demo.hashfront.site`, and the feed is `hashfront.site/api/status`.
 - Both live under one registrable domain. Whoever takes over `hashfront.site` at the registrar or DNS host controls both:
@@ -182,6 +184,8 @@ Do P0 in order. P1 only after every P0 task is merged. If time runs short, cut P
 ---
 
 ## P0-3. Drill leftovers
+
+**Status (Dec 1):** `gh-pages` deleted; `-StateDir` cherry-picked on `chore/drill-cleanup` (pushed). `swap.hashfront.site` removal and Pages check are the user's.
 
 1. **`gh-pages` branch:** it is still on GitHub and holds the hijack build (`57659dd`). GitHub Pages is off (404), but the branch is public.
    - **Ask the user**, then: `git push origin --delete gh-pages`.
@@ -246,6 +250,8 @@ Also:
 
 **Branch:** `docs/claims-truth`.
 
+**Status (Dec 1):** done: README, landing (one `UNIT_TESTS` constant, tested against README), MEMORY, IMPLEMENTATION_PLAN, CHANGELOG. `docs/demo-script.md` stays stale until P0-8.
+
 **Check:**
 ```powershell
 git grep -n "hashfront-status.vercel.app\|chose not to buy\|D3 interviews"
@@ -255,6 +261,8 @@ git grep -n "hashfront-status.vercel.app\|chose not to buy\|D3 interviews"
 ---
 
 ## P0-5. DNS drill evidence
+
+**Status (Dec 1):** done on `docs/claims-truth`: `docs/evidence-dns-drill.md` and `docs/evidence/dns-drill-watch.jsonl` (gas 196,775 / 195,348; 0.0000086 OKB).
 
 1. Copy the drill log into the repo: `C:\OKX hackathon\hashfront-domain\.watcher-dns\watch.jsonl` → `docs/evidence/dns-drill-watch.jsonl`.
    - Check it has no secrets first: `grep -i "token\|key\|password"` must print nothing; the watcher never logs them.

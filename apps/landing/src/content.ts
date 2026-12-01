@@ -3,6 +3,8 @@
 // points at a file that exists in this repository.
 
 export const GITHUB = "https://github.com/syther069/hashfront";
+// One number for the unit tests; test/design.test.ts checks it against the README.
+export const UNIT_TESTS = 265;
 export const blob = (path: string) => `${GITHUB}/blob/main/${path}`;
 
 export const LINKS = {
@@ -85,5 +87,5 @@ export const BUILT_ON = ["X Layer", "TapeOut", "DeWEB", "TapeSend", "OKX Onchain
 export const PLANS = [
   { name: "Free (X Layer protocols)", price: "$0", detail: "self-hosted watcher, CLI, status page, onchain alerts, verified copy on DeWEB" },
   { name: "Hosted (est.)", price: "$99 per month", detail: "hosted watcher with 24/7 uptime, Telegram alerts, CT and DNSSEC signals" },
-  { name: "Protected (est.)", price: "$299 per month", detail: "hosted plus a second vantage point, attacker-address reports" },
+  { name: "Protected (est.)", price: "$299 per month", detail: "hosted plus a second vantage point (planned), attacker-address reports" },
 ];
