@@ -93,6 +93,13 @@ Facts (from `C:\OKX hackathon\hashfront-domain\.watcher-dns\watch.jsonl`, git-ig
 
 This is real mainnet evidence of a DNS-level hijack being caught. The change was made by us in our own DNS panel, so it simulates an attacker with DNS-panel access. It is not a registrar takeover. Task P0-5 turns it into an evidence doc and updates the claims.
 
+### Decisions the user made (Dec 1). These win over any "ask the user" below.
+- **Watcher during judging:** GitHub Actions hosted watcher (P0-7 option 1). The user adds the secrets; enabling mainnet alerts still needs a "go".
+- **Guard feed domain:** move the feed to `hashfront-status.vercel.app` (P0-2 as written). The user re-adds that domain in Vercel.
+- **`swap.hashfront.site`:** remove it from the Vercel project (P0-3 step 2). `demo.hashfront.site` is the only demo host.
+- **X account:** `https://x.com/hashfront_OKX` is real and live. Keep it on the landing page and add it to the README header.
+- **Users and interviews:** none happened. The README and the form say "no external users or interviews yet", honestly.
+
 ---
 
 ## 2. Task order
