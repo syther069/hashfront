@@ -8,7 +8,7 @@ export default defineConfig({
   base: "./",
   plugins: [react()],
   // `npm run dev` only: the Vercel Functions are not served by Vite, so /api goes to the deployed status host (read-only data)
-  server: { proxy: { "/api": { target: "https://hashfront-status.vercel.app", changeOrigin: true } } },
+  server: { proxy: { "/api": { target: "https://status.hashfront.site", changeOrigin: true } } },
   build: {
     target: "es2022",
     assetsInlineLimit: 0,

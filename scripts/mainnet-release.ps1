@@ -2,7 +2,7 @@
 #
 #   1. propose: build vN, pre-flight, hash, propose onchain (deployer keystore)
 #        pwsh scripts/mainnet-release.ps1 -Stage propose -Version 2
-#   -> a maintainer approves on the status page: https://hashfront-status.vercel.app/#/approve/<id>
+#   -> a maintainer approves on the status page: https://status.hashfront.site/#/approve/<id>
 #   2. finish: the remaining maintainers approve from their keystores, then upload, seal, activate, wait until live
 #        pwsh scripts/mainnet-release.ps1 -Stage finish -Version 2 -Approvers hashfront-m2,hashfront-m3
 #

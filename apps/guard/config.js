@@ -5,10 +5,10 @@ self.HF_CONFIG = {
   sites: [
     {
       name: "HashSwap (Hashfront demo)",
-      origin: "https://hashswap-demo.vercel.app",
-      statusUrl: "https://hashfront-status.vercel.app/api/status",
+      origin: "https://demo.hashfront.site",
+      statusUrl: "https://status.hashfront.site/api/status",
       verifiedCopyUrl: "https://4-2-409.tapekit.org/",
-      statusPageUrl: "https://hashfront-status.vercel.app/",
+      statusPageUrl: "https://status.hashfront.site/",
     },
   ],
 };
