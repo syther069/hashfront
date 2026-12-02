@@ -507,6 +507,8 @@ Found in the audit (plus the earlier F11 and F16 reviews):
 
 ## P1-6. Lean sweep (dead code, unused exports and deps)
 
+**Status (Dec 2):** done on `chore/lean-sweep` without `knip` (git grep only). Batch 1: of 431 exports, one was dead (`Xmark` icon, removed); 64 are used only inside their own file and were kept (unexporting them is churn). Batch 2: no file is unused; `apps/demo-dapp/src/env.d.ts`, `circuits/scripts/crosscheck.ts` and `scripts/vercel-okx-env.ps1` have no reference by name but are type declarations or hand-run scripts, so they stay. Batch 3: 13 lines of dead CSS removed (`.grid`, `tr.added`, `tr.changed`, `tr.removed`); the `risk-*` classes are built at runtime and kept. Batch 4: no unused dependency; `gsap`, `@gsap/react` and `lenis` are gone from the lockfile. Total: 14 lines removed, 0 dependencies removed.
+
 Follow this exactly. Delete in small batches and run the gate after each batch.
 
 1. **Find candidates:**
