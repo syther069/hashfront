@@ -3,8 +3,87 @@
   "buildCommand": "node scripts/vercel-build.mjs",
   "outputDirectory": "public",
   "redirects": [
-    { "source": "/", "destination": "/landing/", "permanent": false },
-    { "source": "/landing", "destination": "/landing/", "permanent": false },
-    { "source": "/status", "destination": "/status/", "permanent": false }
+    {
+      "source": "/",
+      "destination": "/landing/",
+      "permanent": false
+    },
+    {
+      "source": "/landing",
+      "destination": "/landing/",
+      "permanent": false
+    },
+    {
+      "source": "/status",
+      "destination": "/status/",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    },
+    {
+      "source": "/status",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'none'"
+        }
+      ]
+    },
+    {
+      "source": "/status/",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'none'"
+        }
+      ]
+    },
+    {
+      "source": "/status/index.html",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'none'"
+        }
+      ]
+    },
+    {
+      "source": "/landing/(.*)",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'none'"
+        }
+      ]
+    }
   ]
 }

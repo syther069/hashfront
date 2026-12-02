@@ -64,6 +64,24 @@ export function clientIp(req: Request): string {
   return (real || forwarded || "unknown").slice(0, 64);
 }
 
+/**
+ * The key a caller is limited under. An IPv4 address is its own key. An IPv6 address is keyed by its /64 (the first
+ * four groups), because one host usually holds a whole /64 and could otherwise rotate through addresses to dodge the
+ * limit. An IPv4-mapped address (::ffff:1.2.3.4) counts as that IPv4 address.
+ */
+export function rateKey(ip: string): string {
+  const v = ip.trim().toLowerCase();
+  if (!v.includes(":")) return v;
+  const mapped = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/.exec(v);
+  if (mapped) return mapped[1]!;
+  const [head = "", tail = ""] = v.split("::") as [string?, string?];
+  const left = head ? head.split(":") : [];
+  const right = v.includes("::") && tail ? tail.split(":") : [];
+  const groups = v.includes("::") ? [...left, ...Array<string>(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right] : left;
+  if (groups.length !== 8 || !groups.every((g) => /^[0-9a-f]{1,4}$/.test(g))) return v; // not an address we can read: key it as given
+  return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":")}::/64`;
+}
+
 const DEFAULT_PER_MIN = 30;
 
 /** RATE_LIMIT_PER_MIN (default 30) over a 60 s window; "0" turns it off; anything but a whole number 0..10000 means 30. */

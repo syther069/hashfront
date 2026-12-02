@@ -5,7 +5,7 @@ import { credentialsFromEnv, OkxClient, OkxError } from "@hashfront/okx/client";
 import { approvals, NATIVE_PRICE_ADDRESS, prices, txScanEvm } from "@hashfront/okx/endpoints";
 import { classifyPages, parseAllowed } from "@hashfront/okx/risk";
 import type { StatusReport, SuspectsReport } from "./_site.ts";
-import { clientIp, limitFromEnv, type Limiter } from "./_ratelimit.ts";
+import { clientIp, limitFromEnv, rateKey, type Limiter } from "./_ratelimit.ts";
 
 export interface Deps {
   okx: OkxClient | undefined;
@@ -34,9 +34,9 @@ const unavailable = (err?: unknown) =>
 
 /** 429 when this caller is over the limit, else undefined. Called only after input validation, so bad input is free. */
 function tooMany(req: Request, deps: Deps): Response | undefined {
-  const r = deps.limit?.check(clientIp(req));
+  const r = deps.limit?.check(rateKey(clientIp(req)));
   if (!r || r.ok) return undefined;
-  const res = json(429, { error: "too many requests, try again in a minute" });
+  const res = json(429, { error: `too many requests, try again in ${r.retryAfter} s` });
   res.headers.set("retry-after", String(r.retryAfter));
   return res;
 }

@@ -479,6 +479,8 @@ Where the app has state machines today:
 
 ## P1-5. Security hardening
 
+**Status (Dec 2):** items 1 and 2 done on `fix/security-hardening`: headers in `vercel.json` (frame-ancestors none and X-Frame-Options DENY on `/status`, `/status/`, `/status/index.html` and `/landing/*`; the badge `/status/badge.html` stays embeddable; nosniff and referrer policy everywhere), IPv6 limited by /64 (`rateKey`), 429 text names the real wait. Item 3 (the `claude-security` plugin) is the user's. Unit tests are now 280 (README and landing updated). `curl -I` on the live site is checked after deploy.
+
 Found in the audit (plus the earlier F11 and F16 reviews):
 
 1. **Clickjacking on the approve page:** `vercel.json` sets no headers.

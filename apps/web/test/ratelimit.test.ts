@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { clientIp, createLimiter, limitFromEnv } from "../api/_ratelimit.ts";
+import { clientIp, createLimiter, limitFromEnv, rateKey } from "../api/_ratelimit.ts";
 
 const clock = (start = 1_000_000) => {
   let t = start;
@@ -73,4 +73,24 @@ test("limitFromEnv: 0 turns it off, garbage means 30, a number is used as is", (
   assert.equal(count({ RATE_LIMIT_PER_MIN: "-5" }), 30);
   assert.equal(count({ RATE_LIMIT_PER_MIN: "10001" }), 30);
   assert.equal(count({ RATE_LIMIT_PER_MIN: "5" }), 5);
+});
+
+test("rateKey: an IPv4 address is its own key; an IPv6 address is keyed by its /64", () => {
+  assert.equal(rateKey("203.0.113.7"), "203.0.113.7");
+  assert.equal(rateKey("2001:db8:1:2:aaaa:bbbb:cccc:dddd"), "2001:db8:1:2::/64");
+  assert.equal(rateKey("2001:db8:1:2:1111:2222:3333:4444"), "2001:db8:1:2::/64", "another address in the same /64 shares the key");
+  assert.equal(rateKey("2001:DB8:1:3::1"), "2001:db8:1:3::/64");
+  assert.equal(rateKey("2001:db8::1"), "2001:db8:0:0::/64", "a :: run is expanded");
+  assert.equal(rateKey("::1"), "0:0:0:0::/64");
+  assert.equal(rateKey("::ffff:198.51.100.9"), "198.51.100.9", "IPv4-mapped counts as IPv4");
+  assert.notEqual(rateKey("2001:db8:1:2::1"), rateKey("2001:db8:1:3::1"), "a different /64 is a different key");
+  assert.equal(rateKey("unknown"), "unknown");
+  assert.equal(rateKey("not:an:address"), "not:an:address");
+});
+
+test("rotating addresses inside one /64 cannot dodge the limit", () => {
+  const l = createLimiter({ limit: 3, windowMs: 60_000 });
+  const ips = ["2001:db8:5:6::1", "2001:db8:5:6::2", "2001:db8:5:6:ffff::3", "2001:db8:5:6::4"];
+  const out = ips.map((ip) => l.check(rateKey(ip)).ok);
+  assert.deepEqual(out, [true, true, true, false]);
 });

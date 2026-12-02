@@ -146,7 +146,9 @@ test("approvals: over the per-IP limit is a 429 with retry-after and no-store; a
   assert.match(over.headers.get("retry-after") ?? "", /^\d+$/);
   assert.ok(Number(over.headers.get("retry-after")) >= 1 && Number(over.headers.get("retry-after")) <= 60);
   assert.equal(over.headers.get("cache-control"), "no-store");
-  assert.match((await over.json()).error, /too many requests/);
+  const body = (await over.json()).error as string;
+  assert.match(body, /too many requests/);
+  assert.equal(body, `too many requests, try again in ${over.headers.get("retry-after")} s`, "the text names the real wait");
   assert.equal((await ask(USER, "198.51.100.9")).status, 200, "another IP has its own bucket");
 });
 
