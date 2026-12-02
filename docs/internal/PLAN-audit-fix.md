@@ -414,6 +414,8 @@ Both were found live on Dec 1. A second watcher on the same `-StateDir` crashed 
 
 ## P1-2. Guard: legacy RPC methods
 
+**Status (Dec 2):** done on `fix/guard-legacy-rpc`: `send`/`sendAsync` wrapped (callback, promise and batch forms), more wallet namespaces polled for 30 s, 4 new unit tests and 1 new e2e test, README limit rewritten.
+
 `apps/guard/guard-main.js` `wrap()` guards only `provider.request`. A hijack page that knows about the Guard can call the legacy `provider.sendAsync({method:"eth_sendTransaction",…})` or `provider.send(...)`, which MetaMask-style providers still support, and skip the block.
 
 - In `wrap()`, wrap `send` and `sendAsync` the same way.

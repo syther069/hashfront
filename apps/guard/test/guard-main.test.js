@@ -84,3 +84,67 @@ test("a wallet that appears after the script ran is wrapped too", async () => {
   verdict(p.send, { block: true });
   assert.equal(await outcome({ window: { ethereum: p.window.okxwallet } }, "eth_sendTransaction"), "rejected:4001");
 });
+
+// Legacy providers: the same block must hold for send and sendAsync, and for a batch that holds one signing call.
+function legacyPage() {
+  const p = page();
+  const calls = [];
+  p.window.ethereum = {
+    request: async (a) => (calls.push(["request", a.method]), "ok"),
+    send: (first, second) => {
+      const method = typeof first === "string" ? first : first.method;
+      calls.push(["send", method]);
+      if (typeof second === "function") return second(null, { result: "ok" });
+      return Promise.resolve("ok");
+    },
+    sendAsync: (payload, cb) => (calls.push(["sendAsync", Array.isArray(payload) ? "batch" : payload.method]), cb(null, { result: "ok" })),
+  };
+  p.window.phantom = { ethereum: { request: async () => "ok", sendAsync: (pl, cb) => cb(null, { result: "ok" }) } };
+  // run the poll once so the later-injected namespaces are wrapped
+  p.intervals.forEach((fn) => fn());
+  return { ...p, calls };
+}
+const viaCallback = (fn) => new Promise((resolve) => fn((err) => resolve(err ? `rejected:${err.code}` : "sent")));
+
+test("sendAsync and send are blocked with 4001 while the verdict is block, and never reach the wallet", async () => {
+  const p = legacyPage();
+  p.send("hf-init", SECRET);
+  verdict(p.send, { block: true });
+  const e = p.window.ethereum;
+  assert.equal(await viaCallback((cb) => e.sendAsync({ method: "eth_sendTransaction" }, cb)), "rejected:4001");
+  assert.equal(await viaCallback((cb) => e.send({ method: "personal_sign" }, cb)), "rejected:4001");
+  await assert.rejects(e.send("eth_signTypedData_v4", []), (err) => err.code === 4001);
+  await assert.rejects(e.send({ method: "eth_sendTransaction" }), (err) => err.code === 4001);
+  assert.equal(await viaCallback((cb) => e.sendAsync([{ method: "eth_chainId" }, { method: "eth_sendTransaction" }], cb)), "rejected:4001", "a batch with one signing call");
+  assert.deepEqual(p.calls, [], "nothing reached the wallet");
+});
+
+test("legacy reads pass unchanged, and a lifted block lets legacy signing through", async () => {
+  const p = legacyPage();
+  p.send("hf-init", SECRET);
+  verdict(p.send, { block: true });
+  const e = p.window.ethereum;
+  assert.equal(await viaCallback((cb) => e.sendAsync({ method: "eth_chainId" }, cb)), "sent");
+  assert.equal(await e.send("eth_accounts", []), "ok");
+  verdict(p.send, { block: false, secret: SECRET });
+  assert.equal(await viaCallback((cb) => e.sendAsync({ method: "eth_sendTransaction" }, cb)), "sent");
+});
+
+test("a provider that appears later under phantom.ethereum is wrapped by the poll", async () => {
+  const p = legacyPage();
+  p.send("hf-init", SECRET);
+  verdict(p.send, { block: true });
+  assert.equal(await viaCallback((cb) => p.window.phantom.ethereum.sendAsync({ method: "eth_sendTransaction" }, cb)), "rejected:4001");
+  await assert.rejects(p.window.phantom.ethereum.request({ method: "eth_sendTransaction" }), (err) => err.code === 4001);
+});
+
+test("the poll runs for 30 seconds (120 ticks at 250 ms), not 10", () => {
+  let cleared = false;
+  const window = new EventTarget();
+  const fakeSetInterval = (fn) => ((window.__tick = fn), 1);
+  new Function("window", "CustomEvent", "setTimeout", "setInterval", "clearInterval", "globalThis", SOURCE)(window, CustomEvent, setTimeout, fakeSetInterval, () => (cleared = true), window);
+  for (let i = 0; i < 120; i++) window.__tick();
+  assert.equal(cleared, false, "still polling after 120 ticks");
+  window.__tick();
+  assert.equal(cleared, true, "stops after 121");
+});

@@ -87,7 +87,10 @@ before(async () => {
   // a stand-in wallet that records what the page asks it to do
   await context.addInitScript(() => {
     window.__calls = [];
-    window.ethereum = { request: async (a) => (window.__calls.push(a.method), a.method === "eth_chainId" ? "0xc4" : "0xhash") };
+    window.ethereum = {
+      request: async (a) => (window.__calls.push(a.method), a.method === "eth_chainId" ? "0xc4" : "0xhash"),
+      sendAsync: (payload, cb) => (window.__calls.push("legacy:" + payload.method), cb(null, { result: "0xhash" })),
+    };
   });
 });
 
@@ -152,6 +155,18 @@ test("warn does not switch off the independent hash check: a different page is s
   const page = await open();
   assert.equal(await page.locator("hashfront-guard").count(), 1);
   assert.equal(await sign(page), "rejected:4001");
+  await page.close();
+});
+
+test("open alert: the legacy sendAsync(eth_sendTransaction) is rejected with 4001 too", async () => {
+  serving = "dist-hijack";
+  feed = { mode: "alert" };
+  const page = await open();
+  const out = await page.evaluate(
+    () => new Promise((resolve) => window.ethereum.sendAsync({ method: "eth_sendTransaction", params: [] }, (err) => resolve(err ? `rejected:${err.code}` : "sent"))),
+  );
+  assert.equal(out, "rejected:4001");
+  assert.deepEqual(await page.evaluate(() => window.__calls), [], "the legacy call never reached the wallet");
   await page.close();
 });
 

@@ -47,14 +47,52 @@
     return v === "timeout" ? verdict : v;
   }
 
+  function blockError() {
+    const err = new Error("Hashfront Guard: this site does not match its approved release. Signing is blocked.");
+    err.code = 4001;
+    return err;
+  }
+
+  // The methods a legacy call asks for: send("eth_x", params), send({method}), or a JSON-RPC batch [{method}, ...]
+  function methodsOf(first) {
+    if (typeof first === "string") return [first];
+    if (Array.isArray(first)) return first.map((p) => p && p.method);
+    return [first && first.method];
+  }
+
+  // Legacy send / sendAsync (MetaMask-style providers still support them): the same block as request(). Reads pass
+  // straight through, unchanged. A blocked call fails through the callback when there is one, else as a rejection.
+  function wrapLegacy(provider, name) {
+    if (typeof provider[name] !== "function") return;
+    const original = provider[name].bind(provider);
+    const guarded = function legacy(...args) {
+      if (!methodsOf(args[0]).some((m) => SIGNING.has(m))) return original(...args);
+      const cb = typeof args[args.length - 1] === "function" ? args[args.length - 1] : null;
+      const run = currentVerdict().then((v) => {
+        if (v !== "block") return original(...args);
+        const err = blockError();
+        if (cb) return void cb(err);
+        throw err;
+      });
+      if (!cb) return run;
+      run.catch((e) => cb(e));
+      return undefined;
+    };
+    try {
+      Object.defineProperty(provider, name, { value: guarded, configurable: true, writable: true });
+    } catch {
+      // a frozen provider cannot be wrapped
+    }
+  }
+
   function wrap(provider) {
     if (!provider || typeof provider.request !== "function" || provider.__hashfrontGuard) return;
+    wrapLegacy(provider, "send");
+    wrapLegacy(provider, "sendAsync");
     const original = provider.request.bind(provider);
     const guarded = async function request(args) {
       if (args && SIGNING.has(args.method) && (await currentVerdict()) === "block") {
-        const err = new Error("Hashfront Guard: this site does not match its approved release. Signing is blocked.");
-        err.code = 4001;
-        throw err;
+        throw blockError();
       }
       return original(args);
     };
@@ -71,7 +109,7 @@
   window.dispatchEvent(new CustomEvent("hf-hello"));
 
   // window.ethereum and window.okxwallet (the demo dapp prefers the latter): wrap what is there, what is assigned later,
-  // and what appears by other means (polled briefly)
+  // and what appears by other means (polled for 30 s: other wallets inject under their own names)
   for (const name of ["ethereum", "okxwallet"]) {
     let current = window[name];
     wrap(current);
@@ -94,7 +132,12 @@
       wrap(window[name]);
       if (Array.isArray(window[name] && window[name].providers)) window[name].providers.forEach(wrap);
     }
-    if (++polls > 40) clearInterval(poll);
+    // other known injected namespaces (not defined here, so a wallet's own feature checks stay untouched)
+    wrap(window.phantom && window.phantom.ethereum);
+    wrap(window.bitkeep && window.bitkeep.ethereum);
+    wrap(window.coinbaseWalletExtension);
+    wrap(window.trustwallet);
+    if (++polls > 120) clearInterval(poll);
   }, 250);
 
   // EIP-6963: our listener is registered first, so the provider object is wrapped before the dapp sees the event
