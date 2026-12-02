@@ -17,6 +17,11 @@
       "source": "/status",
       "destination": "/status/",
       "permanent": false
+    },
+    {
+      "source": "/llms.txt",
+      "destination": "/landing/llms.txt",
+      "permanent": false
     }
   ],
   "headers": [

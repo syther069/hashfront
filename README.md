@@ -38,7 +38,7 @@ Every frontend release is approved by maintainers through a **TapeOut policy cir
 | The Guard's feed names the site the Guard protects (otherwise it never blocks) | `/api/status` reports `https://demo.hashfront.site`, from a feed on another domain | `npm run check:live` |
 | 8 h of watching, 960 checks, 0 alerts outside the declared drill | [`docs/metrics.md`](docs/metrics.md) | read the file; the log tool is `scripts/metrics-report.ts` |
 | A DNS change was caught on mainnet | [`docs/evidence-dns-drill.md`](docs/evidence-dns-drill.md) and the raw log [`docs/evidence/dns-drill-watch.jsonl`](docs/evidence/dns-drill-watch.jsonl) | open the doc; the limits are listed in it |
-| 280 unit tests, 41 Foundry tests without the fork tests | CI on `main` | `npm test`; `cd contracts && forge test --no-match-path "test/fork/*"` |
+| 281 unit tests, 41 Foundry tests without the fork tests | CI on `main` | `npm test`; `cd contracts && forge test --no-match-path "test/fork/*"` |
 
 ## Submission form answers
 
@@ -266,7 +266,7 @@ hashfront init --site https://app.example.org --maintainers 0xM1,0xM2,0xM3 \
 | Suite | Count | Covers |
 |---|---|---|
 | `forge test` | 53 (41 without the fork tests) | gate lifecycle, policy, fuzzing, manifest compatibility with the CLI, alerts, plus X Layer fork tests (contract holder on the real SiteRegistry, real TapeSend hub, the live circuit #4 evaluated by an unrelated address, a second gate on #4, one alert delivered to a second project's inbox) |
-| unit (`npm test`) | 280 | circuit truth table, Merkle and manifest, preflight, keystore, init input, template guards; watcher compare, CDN and adversarial cases, DNS, certificate, CT, registry and scan signals, suspects, incident state machine, metrics report; OKX client and latency ring; web handlers and revoke logic; Guard request filter, verdict logic and DOM check; landing page design checks |
+| unit (`npm test`) | 281 | circuit truth table, Merkle and manifest, preflight, keystore, init input, template guards; watcher compare, CDN and adversarial cases, DNS, certificate, CT, registry and scan signals, suspects, incident state machine, metrics report; OKX client and latency ring; web handlers and revoke logic; Guard request filter, verdict logic and DOM check; landing page design checks |
 | end-to-end | CLI suites, watcher 7, web 15, Guard 11 (web and Guard also run in CI) | CLI on anvil and on a fork (`init`, Action sequence, demo release), watcher MATCH→MISMATCH, one alert per incident and the attacker address from a hijack build, Playwright on the status, approve and badge pages including suspects and revoke-all against a real anvil allowance, and the real extension loaded in Edge against the good and hijack builds, a cloaking host and a script added after load |
 
 ## Security model and limits

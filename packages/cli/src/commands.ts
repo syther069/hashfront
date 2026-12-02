@@ -206,7 +206,8 @@ const ALERT_LABEL: Record<number, string> = { 1: "website mismatch", 2: "domain 
 
 type ReleaseView = ReturnType<typeof releaseView>;
 function releaseView(r: Awaited<ReturnType<typeof readRelease>>, live: bigint) {
-  const state = r.cancelled ? "CANCELLED" : live === r.id ? "LIVE" : r.sealedAt !== 0n ? "sealed" : "staging";
+  // "retired": it was live once and a newer release replaced it (activating it again reverts, NotNewer)
+  const state = r.cancelled ? "CANCELLED" : live === r.id ? "LIVE" : r.activated ? "retired" : r.sealedAt !== 0n ? "sealed" : "staging";
   return {
     id: Number(r.id),
     state,

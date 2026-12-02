@@ -354,13 +354,8 @@ async function main(argv: string[]): Promise<number> {
     }
   };
 
-  if (values.once) {
-    const r = await checkOnce(ctx, cfg);
-    console.log(report(r, await alertsFor(r), dispatcher?.lastGas));
-    return exitCode(r.verdict.status, r.signals?.level ?? "ok");
-  }
-
-  // One watcher per state directory: two of them would overwrite each other's incident state.
+  // One watcher per state directory: two of them would overwrite each other's incident state. A --once run with alerts
+  // writes the same state, so it takes the lock too.
   const stateFile = values["alert-state"] ?? values.state;
   let lock: Lock | undefined;
   if (stateFile) {
@@ -376,6 +371,17 @@ async function main(argv: string[]): Promise<number> {
     const held = lock;
     process.once("exit", () => held.releaseSync());
   }
+
+  if (values.once) {
+    try {
+      const r = await checkOnce(ctx, cfg);
+      console.log(report(r, await alertsFor(r), dispatcher?.lastGas));
+      return exitCode(r.verdict.status, r.signals?.level ?? "ok");
+    } finally {
+      await lock?.release();
+    }
+  }
+
   const stop = new AbortController();
   process.once("SIGINT", () => stop.abort());
   process.once("SIGTERM", () => stop.abort());
@@ -391,7 +397,11 @@ async function main(argv: string[]): Promise<number> {
         console.log(report(r, await alertsFor(r), dispatcher?.lastGas));
         await lock?.beat();
       },
-      onError: (err) => console.error(JSON.stringify({ at: new Date().toISOString(), error: err instanceof Error ? err.message : String(err) })),
+      // a failed check is still a running watcher: keep the heartbeat, or a long RPC outage would make the lock look stale
+      onError: async (err) => {
+        console.error(JSON.stringify({ at: new Date().toISOString(), error: err instanceof Error ? err.message : String(err) }));
+        await lock?.beat();
+      },
     });
   } finally {
     await lock?.release();
