@@ -90,7 +90,11 @@
     return { ok: unknown.length === 0, unknown: unknown.slice(0, 10) };
   }
 
-  /** Last two labels of a host ("hashfront.site"), or the host itself for an IP or localhost (local e2e only). */
+  /**
+   * Last two labels of a host ("hashfront.site"), or the host itself for an IP or localhost (local e2e only).
+   * A shortcut, not the Public Suffix List: two different owners under one public suffix (a.vercel.app and
+   * b.vercel.app, or x.co.uk and y.co.uk) count as one domain, so such a pair is refused. That errs on the safe side.
+   */
   function registrableDomain(host) {
     if (/^[\d.]+$/.test(host) || host.includes(":") || host === "localhost") return host;
     return host.split(".").slice(-2).join(".");

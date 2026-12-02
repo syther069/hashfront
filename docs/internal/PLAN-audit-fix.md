@@ -155,7 +155,7 @@ Do P0 in order. P1 only after every P0 task is merged. If time runs short, cut P
 
 ## P0-2. The Guard feed shares a domain with the site it protects (design flaw)
 
-**Status (Dec 1):** P0-1 done (feed `site` = `https://demo.hashfront.site`, `npm run check:live` ok, user set `HASHFRONT_SITE`; manual popup check pending). P0-2 code on `fix/guard-feed-domain`, pushed; PR not merged yet.
+**Status (Dec 1):** P0-1 done (feed `site` = `https://demo.hashfront.site`, `npm run check:live` ok, user set `HASHFRONT_SITE`; manual popup check pending). P0-2 merged to `main` (`d2cb101`, `2261142`): the Guard reads `https://hashfront-status.vercel.app/api/status`, and `siteFor` refuses a feed on the protected site's own domain.
 
 **What is wrong:**
 - The protected site is `demo.hashfront.site`, and the feed is `hashfront.site/api/status`.
@@ -184,6 +184,8 @@ Do P0 in order. P1 only after every P0 task is merged. If time runs short, cut P
 ---
 
 ## P0-3. Drill leftovers
+
+**Status (Dec 2):** `swap.hashfront.site` still answers 200; removing it from the Vercel project is still the user's step.
 
 **Status (Dec 1):** `gh-pages` deleted; `-StateDir` cherry-picked on `chore/drill-cleanup` (pushed). `swap.hashfront.site` removal and Pages check are the user's.
 
@@ -342,6 +344,8 @@ Copy that.
 
 ---
 
+**Status (Dec 2):** code done on `main` (`e95ebf2`): quickstart, "What is real", form answers, internal files in `docs/internal/`, `docs/release-v1.0.0.md`. **Open, user:** GitHub About (website `https://hashfront.site`, description, topics) and Release `v1.0.0` with `dist/hashfront-guard.zip`.
+
 ## P0-7. Keep the watcher online through judging (decision needed)
 
 **Status (Dec 1):** option 1 built on `feat/hosted-watcher`: `.github/workflows/watcher.yml` (6-hourly, 5 h 50 min each, state in `actions/cache`), status-page line, README limit. **Enabled Dec 2:** the user added the 5 secrets and `WATCHER_TELEGRAM_CHAT`, the first run showed `alerts: telegram=on tapesend=off`, then (after the user's "go") `WATCHER_MAINNET_ALERTS=true` and a new run showed `tapesend=on`. Onchain alerts are on. Before recording the video, disable the workflow so the PC watcher and the hosted one do not both alert.
@@ -393,6 +397,8 @@ The rules recommend "no more than three minutes". The video is a judging criteri
 3. **After recording:** upload it (YouTube unlisted or X) and link it at the top of the README and on the landing page.
 
 ---
+
+**Status (Dec 2):** done on `main` (`e4765ab`). Review fix: the checklist now says to disable the hosted watcher while recording.
 
 ## P1-1. Watcher operations
 
