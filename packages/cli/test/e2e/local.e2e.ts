@@ -55,6 +55,21 @@ test("full release flow", async () => {
   h.ok(["activate", "--id", "1"], KEYS.uploader);
   assert.match(h.ok(["wait-active", "--id", "1", "--timeout", "10"]), /release v1 is live/);
   assert.match(h.ok(["status"]), /live: v1/);
+  assert.match(h.ok(["status"]), /last alert  none/);
+
+  // `status --json` is the same facts as one object, for scripts and agents
+  const j = JSON.parse(h.ok(["status", "--json"]));
+  assert.equal(j.liveRelease, 1);
+  assert.equal(j.frozen, false);
+  assert.equal(j.releases[0].id, 1);
+  assert.equal(j.releases[0].state, "LIVE");
+  assert.deepEqual(j.releases[0].approvals, ["M1", "M2"]);
+  assert.equal(j.releases[0].chunks.uploaded, j.releases[0].chunks.total);
+  assert.equal(j.maintainers.length, 3);
+  assert.deepEqual(
+    { kind: j.lastAlert.kind, label: j.lastAlert.label, at: j.lastAlert.at, open: j.lastAlert.open },
+    { kind: 0, label: "none", at: null, open: false },
+  );
 });
 
 test("hotfix: 3 of 3 approvals go live without waiting; old release cannot be replayed", async () => {

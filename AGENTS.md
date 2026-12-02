@@ -51,6 +51,13 @@ cd contracts && bash script/rehearse-deploy.sh # mainnet deploy order on a local
 
 **One watcher per state dir.** `hashfront-watch` locks `<alert-state>.lock`; a second watcher on the same `-StateDir` exits with code 64. Give a second watched site its own `-StateDir`.
 
+## How to check the live deployment
+Read-only, no keys. Run `npm ci` once.
+- `node packages/cli/src/main.ts status --gate 0xAF96CA14DB35420BF46b6Ab8feB513306B7D80F6 --json`: gate, circuit, maintainers, timelock, frozen, `liveRelease`, `releases[]`, `lastAlert{kind,label,at,open}` as one JSON object (drop `--json` for text).
+- `curl https://hashfront.site/api/status`: the feed the Guard reads (`site`, `status`, `alertOpen`, `liveRelease`, `rootHash`, `assets`). `npm run check:live` fails when its `site` is not the protected origin.
+- `curl https://hashfront.site/api/price`: OKX OKB price.
+- One watcher per state dir (see above).
+
 ## Change checklist
 1. **Contract interface changed?** Run `forge build`, then `npm run abi -w packages/cli`, then `npm run typecheck`.
 2. **Leaf or Merkle encoding changed?** Update `ReleaseGate.leaf` **and** `packages/cli/src/merkle.ts` together. Regenerate the fixture and run `forge test --match-contract ManifestCompat`.

@@ -202,7 +202,64 @@ export function describeBits(bits: number): string {
   ].join(", ");
 }
 
-export async function cmdStatus(ctx: Context, id?: bigint): Promise<void> {
+const ALERT_LABEL: Record<number, string> = { 1: "website mismatch", 2: "domain records changed", 3: "all clear" };
+
+type ReleaseView = ReturnType<typeof releaseView>;
+function releaseView(r: Awaited<ReturnType<typeof readRelease>>, live: bigint) {
+  const state = r.cancelled ? "CANCELLED" : live === r.id ? "LIVE" : r.sealedAt !== 0n ? "sealed" : "staging";
+  return {
+    id: Number(r.id),
+    state,
+    root: r.root,
+    chunks: { uploaded: Number(r.uploadedChunks), total: Number(r.totalChunks) },
+    sealedAt: r.sealedAt === 0n ? null : new Date(Number(r.sealedAt) * 1000).toISOString(),
+    approvals: ["M1", "M2", "M3"].filter((_, i) => r.approvals & (1 << i)),
+  };
+}
+
+/** The same facts `status` prints, as one plain object (for `status --json`). Reads only; needs no key. */
+export async function statusReport(ctx: Context, id?: bigint) {
+  const info = await readGateInfo(ctx);
+  const ids: bigint[] = [];
+  if (id !== undefined) ids.push(id);
+  else for (let n = info.releaseCount; n >= 1n && ids.length < 8; n--) ids.push(n);
+  const [releases, last] = await Promise.all([
+    Promise.all(ids.map(async (n) => releaseView(await readRelease(ctx, n), info.liveRelease))),
+    ctx.publicClient.readContract({ address: ctx.gate, abi: releaseGateAbi, functionName: "lastAlert" }),
+  ]);
+  const [kind, at, release, observed] = last;
+  return {
+    gate: ctx.gate,
+    network: ctx.chain.name,
+    migrated: info.migrated,
+    circuit: { id: Number(info.policyId), processor: info.processor },
+    container: info.container,
+    registry: info.registry,
+    maintainers: [...info.maintainers],
+    epoch: Number(info.epoch),
+    uploader: info.uploader,
+    timelockSeconds: Number(info.timelock),
+    frozen: info.frozen,
+    releaseCount: Number(info.releaseCount),
+    liveRelease: info.liveRelease === 0n ? null : Number(info.liveRelease),
+    releases,
+    // kind 1 and 2 open an incident, 3 (all clear) ends it
+    lastAlert: {
+      kind: Number(kind),
+      label: kind === 0 ? "none" : (ALERT_LABEL[kind] ?? "alert"),
+      at: at === 0n ? null : new Date(Number(at) * 1000).toISOString(),
+      release: Number(release),
+      observed,
+      open: kind === 1 || kind === 2,
+    },
+  };
+}
+
+export async function cmdStatus(ctx: Context, id?: bigint, json = false): Promise<void> {
+  if (json) {
+    ctx.log(JSON.stringify(await statusReport(ctx, id), null, 2));
+    return;
+  }
   const info = await readGateInfo(ctx);
   ctx.log(`gate        ${ctx.gate} (${ctx.chain.name})${info.migrated ? "  MIGRATED" : ""}`);
   ctx.log(`policy      circuit #${info.policyId} on ${info.processor}`);
@@ -211,6 +268,10 @@ export async function cmdStatus(ctx: Context, id?: bigint): Promise<void> {
   ctx.log(`uploader    ${info.uploader}`);
   ctx.log(`timelock    ${info.timelock}s, ${info.frozen ? "FROZEN" : "not frozen"}`);
   ctx.log(`releases    ${info.releaseCount} proposed, live: ${info.liveRelease === 0n ? "none" : `v${info.liveRelease}`}`);
+  const [kind, at] = await ctx.publicClient.readContract({ address: ctx.gate, abi: releaseGateAbi, functionName: "lastAlert" });
+  ctx.log(
+    `last alert  ${kind === 0 ? "none" : `kind ${kind} (${ALERT_LABEL[kind] ?? "alert"}) at ${new Date(Number(at) * 1000).toISOString()}${kind === 1 || kind === 2 ? "  OPEN" : ""}`}`,
+  );
   if (ctx.account) {
     const balance = await ctx.publicClient.getBalance({ address: ctx.account.address });
     ctx.log(`signer      ${ctx.account.address} (${formatEther(balance)} ${ctx.chain.nativeCurrency.symbol})`);
@@ -219,12 +280,13 @@ export async function cmdStatus(ctx: Context, id?: bigint): Promise<void> {
   const target = id ?? (info.releaseCount > 0n ? info.releaseCount : undefined);
   if (target === undefined) return;
   const r = await readRelease(ctx, target);
-  const state = r.cancelled ? "CANCELLED" : info.liveRelease === target ? "LIVE" : r.sealedAt !== 0n ? "sealed" : "staging";
-  ctx.log(`\nrelease v${target} (${state})`);
+  const v: ReleaseView = releaseView(r, info.liveRelease);
+  ctx.log(`
+release v${target} (${v.state})`);
   ctx.log(`  root      ${r.root}`);
   ctx.log(`  chunks    ${r.uploadedChunks}/${r.totalChunks} uploaded`);
-  ctx.log(`  sealed    ${r.sealedAt === 0n ? "no" : new Date(Number(r.sealedAt) * 1000).toISOString()}`);
-  ctx.log(`  approvals ${["M1", "M2", "M3"].filter((_, i) => r.approvals & (1 << i)).join(", ") || "none"}`);
+  ctx.log(`  sealed    ${v.sealedAt ?? "no"}`);
+  ctx.log(`  approvals ${v.approvals.join(", ") || "none"}`);
   // a live or older release is no longer evaluated (the gate only activates newer ones), so its verdict says nothing
   if (r.sealedAt !== 0n && !r.cancelled && target > info.liveRelease) {
     const p = await readPolicy(ctx, target);

@@ -1,0 +1,36 @@
+# Hashfront
+
+> Frontend-hijack detection for DeFi on X Layer. A release of the site goes live only when maintainers approve it onchain (a TapeOut policy circuit), a watcher compares the live site with that release, and an alert is written onchain (TapeSend) and sent to Telegram. A verified copy of the approved app is served from chain by DeWEB.
+
+Built for X Layer TapeOut Accelerate (Build X Series). MIT licence. No external users yet; no interviews were completed.
+
+## Live (X Layer mainnet, chain id 196)
+- Status page: https://hashfront.site/status/
+- Protected demo site: https://demo.hashfront.site
+- Verified copy (DeWEB): https://4-2-409.tapekit.org/
+- Source: https://github.com/syther069/hashfront
+- ReleaseGate: 0xAF96CA14DB35420BF46b6Ab8feB513306B7D80F6
+- Policy circuit: #4 on processor #409, 0x39E44DbA62811E87fDe122CA4d6c082568a384D0
+- Site container: 0x5D96417d287f6F10979b63b80504926DE4CE92bA (name 4.2.409.tape)
+
+## Check the live deployment (read-only, no keys)
+- `node packages/cli/src/main.ts status --gate 0xAF96CA14DB35420BF46b6Ab8feB513306B7D80F6 --json` prints one JSON object: gate, circuit, maintainers, timelock, frozen, liveRelease, releases[{id, state, root, chunks, sealedAt, approvals}], lastAlert{kind, label, at, release, observed, open}.
+- `node packages/cli/src/main.ts verify --id 1 --manifest manifests/v1.json --gate 0xAF96CA14DB35420BF46b6Ab8feB513306B7D80F6`
+- `node packages/watcher/src/main.ts --site https://demo.hashfront.site/ --gate 0xAF96CA14DB35420BF46b6Ab8feB513306B7D80F6 --manifests manifests --once`
+- Run `npm ci` first.
+
+## HTTP endpoints
+- `GET https://hashfront.site/api/status` -> `{ site, status, alertOpen, alertAt, liveRelease, rootHash, assets, suspects, checkedAt }`. `status` is `ok`, `warn`, `alert` or `unknown`. `assets` maps each approved file path to its sha256.
+- `GET https://hashfront.site/api/price` -> OKB price from the OKX API.
+
+## Evidence (every claim has a file, a test or a tx)
+- Hijack rehearsal, Nov 20: https://github.com/syther069/hashfront/blob/main/docs/evidence-hijack-rehearsal.md
+- Live alerts through the OKX Gateway, Nov 30: https://github.com/syther069/hashfront/blob/main/docs/evidence-okx-gateway-alert.md
+- DNS drill on our own domain, Dec 1: https://github.com/syther069/hashfront/blob/main/docs/evidence-dns-drill.md
+- Watching metrics: https://github.com/syther069/hashfront/blob/main/docs/metrics.md
+
+## Limits
+- One watcher vantage point. The hosted watcher runs in six-hour GitHub Actions runs, so it is not continuous.
+- A registrar takeover, a nameserver change and DNSSEC removal are tested on recorded responses only.
+- The Guard browser extension protects only people who installed it.
+- Full list: https://github.com/syther069/hashfront#honest-limitations

@@ -42,7 +42,7 @@ Release flow (approve first, upload second):
   verify     --id <n> --manifest <file>            compare on-chain files with the manifest
   seal       --id <n> --manifest <file>            uploader: verify, then freeze the release (starts the timelock)
   activate   --id <n>                              anyone: go live if the policy circuit allows it
-  status     [--id <n>]                            show gate, release and policy state
+  status     [--id <n>] [--json]                   show gate, release, policy and last alert (--json: one object, no key needed)
   wait-active --id <n> [--timeout 3600] [--exact]  block until the release is live (use before deploying to your host);
                                                    --exact fails if a newer release is already live
 
@@ -90,6 +90,7 @@ async function main(argv: string[]): Promise<number> {
       interval: { type: "string", default: "5" },
       "id-file": { type: "string" },
       exact: { type: "boolean", default: false },
+      json: { type: "boolean", default: false },
       site: { type: "string" },
       name: { type: "string" },
       maintainers: { type: "string" },
@@ -205,7 +206,7 @@ async function main(argv: string[]): Promise<number> {
       await cmdActivate(ctx, requireId(values.id));
       return 0;
     case "status":
-      await cmdStatus(ctx, values.id === undefined ? undefined : requireId(values.id));
+      await cmdStatus(ctx, values.id === undefined ? undefined : requireId(values.id), values.json);
       return 0;
     case "wait-active":
       await cmdWaitActive(

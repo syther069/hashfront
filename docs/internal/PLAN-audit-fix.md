@@ -466,6 +466,8 @@ Where the app has state machines today:
 
 ## P1-4. Agent experience (AX)
 
+**Status (Dec 2):** done on `feat/ax-json`: `status --json` and a `last alert` line in the text output (new e2e assertions), `apps/landing/public/llms.txt`, AGENTS.md section.
+
 1. `hashfront status --json` (`packages/cli/src/main.ts`): the same data as today's text, as one JSON object.
    - gate, circuit, container, maintainers, timelock, frozen, migrated, `liveRelease`, releases[{id, state, root, chunks, approvals}], `lastAlert{kind, at, open}`
    - Today's `status` doesn't show `lastAlert` at all. Add it to the text output too ("last alert: kind 3 (all clear) at …").
