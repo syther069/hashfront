@@ -60,8 +60,10 @@ try {
     if ($Log) {
         New-Item -ItemType Directory -Force -Path (Split-Path -Parent (Join-Path (Get-Location) $Log)) | Out-Null
         node @watchArgs | Tee-Object -FilePath $Log -Append
+        if ($LASTEXITCODE -ne 0) { Write-Host "watcher exited with code $LASTEXITCODE" -ForegroundColor Red; exit $LASTEXITCODE }
     } else {
         node @watchArgs
+        if ($LASTEXITCODE -ne 0) { Write-Host "watcher exited with code $LASTEXITCODE" -ForegroundColor Red; exit $LASTEXITCODE }
     }
 } finally {
     Remove-Item Env:TELEGRAM_BOT_TOKEN -ErrorAction SilentlyContinue

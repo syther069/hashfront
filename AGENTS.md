@@ -49,6 +49,8 @@ node packages/watcher/src/main.ts --site https://<our test domain>/ --signals-on
 cd contracts && bash script/rehearse-deploy.sh # mainnet deploy order on a local fork, impersonated deployer
 ```
 
+**One watcher per state dir.** `hashfront-watch` locks `<alert-state>.lock`; a second watcher on the same `-StateDir` exits with code 64. Give a second watched site its own `-StateDir`.
+
 ## Change checklist
 1. **Contract interface changed?** Run `forge build`, then `npm run abi -w packages/cli`, then `npm run typecheck`.
 2. **Leaf or Merkle encoding changed?** Update `ReleaseGate.leaf` **and** `packages/cli/src/merkle.ts` together. Regenerate the fixture and run `forge test --match-contract ManifestCompat`.

@@ -14,6 +14,7 @@ import { keyFromAccount } from "@hashfront/cli/keystore";
 import { credentialsFromEnv, drainOkxMetrics, OkxClient } from "@hashfront/okx/client";
 import { formatEther } from "viem";
 import type { GasStatus } from "./alerts/gas.ts";
+import { acquireLock, LockedError, type Lock } from "./lock.ts";
 import { checkOnce, watchLoop, type CheckResult, type WatchConfig } from "./watch.ts";
 
 const USAGE = `hashfront-watch --site <url> --gate <address> --manifests <dir> [options]
@@ -45,7 +46,8 @@ Signals (step 8):
 
 Alerts (step 9). On when --telegram-chat or --tapesend-to is given; they never contain a link:
   --name <text>         protocol name shown in Telegram (required; not a domain, Telegram would link it)
-  --alert-state <file>  incident state (required): one alert per incident, survives restarts, retries failed sends
+  --alert-state <file>  incident state (required): one alert per incident, survives restarts, retries failed sends.
+                        One watcher per state: <file>.lock keeps a second watcher out (exit 64)
   --telegram-chat <id>  community chat for alerts; the token is read from TELEGRAM_BOT_TOKEN only.
                         Group ids are negative: write --telegram-chat=-100123... (with "=")
   --telegram-team-chat <id>  optional team chat for notices that are not proof of a hijack
@@ -358,15 +360,42 @@ async function main(argv: string[]): Promise<number> {
     return exitCode(r.verdict.status, r.signals?.level ?? "ok");
   }
 
+  // One watcher per state directory: two of them would overwrite each other's incident state.
+  const stateFile = values["alert-state"] ?? values.state;
+  let lock: Lock | undefined;
+  if (stateFile) {
+    try {
+      lock = await acquireLock(`${stateFile}.lock`);
+    } catch (err) {
+      if (err instanceof LockedError) {
+        console.error(`error: ${err.message}`);
+        return 64;
+      }
+      throw err;
+    }
+    const held = lock;
+    process.once("exit", () => held.releaseSync());
+  }
   const stop = new AbortController();
   process.once("SIGINT", () => stop.abort());
   process.once("SIGTERM", () => stop.abort());
-  await watchLoop(ctx, cfg, {
-    intervalMs: interval * 1000,
-    signal: stop.signal,
-    onResult: async (r) => console.log(report(r, await alertsFor(r), dispatcher?.lastGas)),
-    onError: (err) => console.error(JSON.stringify({ at: new Date().toISOString(), error: err instanceof Error ? err.message : String(err) })),
+  // The reader of our output went away (a closed pipe, a failed `Tee-Object`): stop cleanly instead of crashing on EPIPE.
+  process.stdout.on("error", (err: NodeJS.ErrnoException) => {
+    if (err.code === "EPIPE") stop.abort();
   });
+  try {
+    await watchLoop(ctx, cfg, {
+      intervalMs: interval * 1000,
+      signal: stop.signal,
+      onResult: async (r) => {
+        console.log(report(r, await alertsFor(r), dispatcher?.lastGas));
+        await lock?.beat();
+      },
+      onError: (err) => console.error(JSON.stringify({ at: new Date().toISOString(), error: err instanceof Error ? err.message : String(err) })),
+    });
+  } finally {
+    await lock?.release();
+  }
   return 0;
 }
 

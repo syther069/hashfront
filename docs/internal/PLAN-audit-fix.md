@@ -396,6 +396,8 @@ The rules recommend "no more than three minutes". The video is a judging criteri
 
 ## P1-1. Watcher operations
 
+**Status (Dec 2):** done on `fix/watcher-ops`: `packages/watcher/src/lock.ts` (`<alert-state>.lock`, pid + heartbeat, stale after 10 min, exit 64), EPIPE stops the loop cleanly, `run-watcher.ps1` fails on a non-zero exit code, AGENTS.md line. Smoke test: a second watcher on the same state exits 64. A watcher killed hard (Windows `timeout`) leaves a lock that the next start takes over once its pid is gone or its heartbeat is 10 min old.
+
 Both were found live on Dec 1. A second watcher on the same `-StateDir` crashed with `EPIPE`, while the first was still writing the shared `alerts.json`.
 
 1. **Single-instance lock** (`packages/watcher/src/alerts/index.ts` or `main.ts`):
