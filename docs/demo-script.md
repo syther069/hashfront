@@ -23,6 +23,7 @@ The rules recommend no more than three minutes. Record at 1080p with the browser
 - [ ] Telegram is open on the alert chat
 - [ ] The browser is at 110 % zoom
 - [ ] Notifications are off (system and browser)
+- [ ] Only one watcher alerts: disable the hosted watcher (GitHub > Actions > Hosted watcher > `...` > Disable workflow) while the PC watcher records, and enable it again afterwards. Otherwise one hijack sends two onchain alerts and two Telegram messages
 - [ ] Rehearse twice on the same day, with the real deploys, and read the time of the second rehearsal's alert
 
 ## Shots

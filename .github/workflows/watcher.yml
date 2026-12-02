@@ -50,8 +50,12 @@ jobs:
       - name: Watch for 5 h 50 min
         shell: bash
         run: |
-          set -u
+          # pipefail: without it the exit code below is tee's, and a watcher that dies at start looks like a green run
+          set -uo pipefail
           mkdir -p .watcher
+          # a lock restored from the cache belongs to a run on another machine; the concurrency group already keeps
+          # one run at a time, so it is always stale here
+          rm -f .watcher/*.lock
           gate=$(node -p "require('./hashfront.example.json').gate")
           name=$(node -p "require('./hashfront.example.json').name")
           builder=$(node -p "require('./hashfront.example.json').builderCode || ''")

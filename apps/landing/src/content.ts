@@ -4,7 +4,7 @@
 
 export const GITHUB = "https://github.com/syther069/hashfront";
 // One number for the unit tests; test/design.test.ts checks it against the README.
-export const UNIT_TESTS = 265;
+export const UNIT_TESTS = 275;
 export const blob = (path: string) => `${GITHUB}/blob/main/${path}`;
 
 export const LINKS = {
