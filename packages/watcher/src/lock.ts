@@ -2,7 +2,8 @@
 // can send an alert twice (found live on Dec 1: a second watcher crashed with EPIPE while the first was still writing).
 // The lock is a file `<state>.lock` created with the "wx" flag. It holds the pid and start time, and its mtime is the
 // heartbeat: a lock whose process is gone, or whose heartbeat is older than 10 minutes, is stale and is taken over.
-import { unlinkSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { readFileSync, unlinkSync } from "node:fs";
 import { open, readFile, unlink, utimes, stat } from "node:fs/promises";
 
 export const STALE_MS = 10 * 60_000;
@@ -44,7 +45,8 @@ function processAlive(pid: number): boolean {
 export async function acquireLock(path: string, opts: LockOptions = {}): Promise<Lock> {
   const now = opts.now ?? Date.now;
   const alive = opts.isAlive ?? processAlive;
-  const body = JSON.stringify({ pid: process.pid, startedAt: new Date(now()).toISOString() });
+  // the token makes the body unique, so release() and beat() can tell our lock from one that replaced it
+  const body = JSON.stringify({ pid: process.pid, startedAt: new Date(now()).toISOString(), token: randomUUID() });
   for (let attempt = 0; ; attempt++) {
     try {
       const fh = await open(path, "wx");
@@ -66,22 +68,24 @@ export async function acquireLock(path: string, opts: LockOptions = {}): Promise
     }
   }
   let released = false;
+  // A lock taken over after it went stale belongs to the new holder: never refresh or delete it.
+  const ours = async () => (await readFile(path, "utf8").catch(() => "")) === body;
   return {
     async beat() {
-      if (released) return;
+      if (released || !(await ours())) return;
       const t = new Date(now());
       await utimes(path, t, t).catch(() => undefined);
     },
     async release() {
       if (released) return;
       released = true;
-      await unlink(path).catch(() => undefined);
+      if (await ours()) await unlink(path).catch(() => undefined);
     },
     releaseSync() {
       if (released) return;
       released = true;
       try {
-        unlinkSync(path);
+        if (readFileSync(path, "utf8") === body) unlinkSync(path);
       } catch {
         // already gone
       }

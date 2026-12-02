@@ -61,3 +61,24 @@ test("beat keeps a lock young, so a live watcher is not taken over", async () =>
     await t.done();
   }
 });
+
+test("a lock taken over by another watcher is never refreshed or deleted by the old holder", async () => {
+  const t = await tmp();
+  try {
+    const old = await acquireLock(t.file);
+    // the old holder stalls; another watcher finds the lock stale and takes it over
+    const theirs = JSON.stringify({ pid: 4242, startedAt: "2026-12-02T00:00:00Z", token: "theirs" });
+    await writeFile(t.file, theirs);
+    const past = new Date(Date.now() - 60_000);
+    await utimes(t.file, past, past);
+    await old.beat();
+    await old.release();
+    old.releaseSync();
+    assert.equal(await exists(t.file), true, "the new holder's lock is still there");
+    const { readFile, stat } = await import("node:fs/promises");
+    assert.equal(await readFile(t.file, "utf8"), theirs);
+    assert.ok((await stat(t.file)).mtimeMs < Date.now() - 30_000, "the old holder did not refresh it");
+  } finally {
+    await t.done();
+  }
+});
