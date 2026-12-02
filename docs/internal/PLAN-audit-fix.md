@@ -344,7 +344,7 @@ Copy that.
 
 ## P0-7. Keep the watcher online through judging (decision needed)
 
-**Status (Dec 1):** option 1 built on `feat/hosted-watcher`: `.github/workflows/watcher.yml` (6-hourly, 5 h 50 min each, state in `actions/cache`), status-page line, README limit. Not enabled until the user adds the secrets; onchain alerts need `WATCHER_MAINNET_ALERTS=true` and the user's "go".
+**Status (Dec 1):** option 1 built on `feat/hosted-watcher`: `.github/workflows/watcher.yml` (6-hourly, 5 h 50 min each, state in `actions/cache`), status-page line, README limit. **Enabled Dec 2:** the user added the 5 secrets and `WATCHER_TELEGRAM_CHAT`, the first run showed `alerts: telegram=on tapesend=off`, then (after the user's "go") `WATCHER_MAINNET_ALERTS=true` and a new run showed `tapesend=on`. Onchain alerts are on. Before recording the video, disable the workflow so the PC watcher and the hosted one do not both alert.
 
 The OKX AI Genesis review delisted entries that were **offline at review time**. Our README already admits "a stopped watcher looks the same as no alert". During judging (Dec 7–about Dec 21) the watcher must run.
 
