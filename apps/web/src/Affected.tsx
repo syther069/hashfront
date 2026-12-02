@@ -15,6 +15,7 @@ import { Dots } from "./ui.tsx";
 import { Check, Wallet, WarningTriangle } from "./icons.tsx";
 import { dataSuffix } from "./wallet.ts";
 import { messageOf, PartialRevoke, revokeAll, type RevokeCall } from "./revoke.ts";
+import { useTxFlow, type TxEvent, type TxState } from "./txFlow.ts";
 
 const RISK_LABEL: Record<Approval["risk"], string> = {
   attacker: "attacker address",
@@ -30,13 +31,13 @@ export function Affected({ target, alertOpen }: { target: Target; alertOpen: boo
   const address = isAddress(typed, { strict: false }) ? typed : connected;
   const q = useApprovals(address);
   // the outcome of "revoke all" outlives the table: once every approval is gone the table is replaced by "none"
-  const [note, setNote] = useState<{ done?: string; error?: string }>({});
+  const [flow, dispatch] = useTxFlow();
   // shown only where the OKX functions answer (the Vercel status host); hidden on the DeWEB copy and plain hosts
   const api = useOkbPrice();
   if (!api.isSuccess) return null;
 
   return (
-    <section id="affected" className={`card ${alertOpen ? "affected urgent" : "affected"}`} data-testid="affected">
+    <section id="affected" className={`card ${alertOpen ? "affected urgent" : "affected"}`} data-testid="affected" data-state={flow.k}>
       <h2>{alertOpen ? "Did you use the site during the alert? Check your approvals" : "Check your token approvals"}</h2>
       <p className="muted">
         A hijacked site usually asks for a token approval to the attacker. This lists every approval your address has on X Layer, from the OKX Onchain OS
@@ -60,8 +61,8 @@ export function Affected({ target, alertOpen }: { target: Target; alertOpen: boo
         />
         {!connected && <ConnectButton />}
       </div>
-      {note.done && <p className="good small" role="status" data-testid="revoke-all-done">{note.done}</p>}
-      {note.error && <p className="error small" role="alert" data-testid="revoke-all-error">{note.error}</p>}
+      {flow.k === "done" && <p className="good small" role="status" data-testid="revoke-all-done">{flow.text}</p>}
+      {flow.k === "failed" && <p className="error small" role="alert" data-testid="revoke-all-error">{flow.error}</p>}
       {address && q.isPending && (
         <p className="muted" role="status">
           <Dots small /> Asking OKX for approvals of {short(address)}…
@@ -80,7 +81,7 @@ export function Affected({ target, alertOpen }: { target: Target; alertOpen: boo
         q.data.approvals.length === 0 ? (
           <p className="good" data-testid="affected-none">No token approvals on X Layer for {short(address ?? "")}.</p>
         ) : (
-          <ApprovalTable rows={q.data.approvals} target={target} owner={address as Address} wrongChain={chainId !== undefined && chainId !== target.chain.id} canRevoke={connected?.toLowerCase() === address?.toLowerCase()} onNote={setNote} />
+          <ApprovalTable rows={q.data.approvals} target={target} owner={address as Address} wrongChain={chainId !== undefined && chainId !== target.chain.id} canRevoke={connected?.toLowerCase() === address?.toLowerCase()} flow={flow} dispatch={dispatch} />
         )
       )}
     </section>
@@ -97,7 +98,7 @@ function ConnectButton() {
   ) : null;
 }
 
-function ApprovalTable({ rows, target, owner, wrongChain, canRevoke, onNote }: { rows: Approval[]; target: Target; owner: Address; wrongChain: boolean; canRevoke: boolean; onNote: (n: { done?: string; error?: string }) => void }) {
+function ApprovalTable({ rows, target, owner, wrongChain, canRevoke, flow, dispatch }: { rows: Approval[]; target: Target; owner: Address; wrongChain: boolean; canRevoke: boolean; flow: TxState; dispatch: (e: TxEvent) => void }) {
   const explorer = target.chain.blockExplorers?.default.url;
   return (
     <div className="scroll">
@@ -131,7 +132,7 @@ function ApprovalTable({ rows, target, owner, wrongChain, canRevoke, onNote }: {
           ))}
         </tbody>
       </table>
-      {canRevoke && !wrongChain && <RevokeAll rows={rows} owner={owner} onNote={onNote} />}
+      {canRevoke && !wrongChain && <RevokeAll rows={rows} owner={owner} flow={flow} dispatch={dispatch} />}
       {!canRevoke && <p className="muted small">Connect this address's wallet to revoke.</p>}
       {canRevoke && wrongChain && <SwitchHint target={target} />}
     </div>
@@ -165,20 +166,19 @@ async function revokeOne(client: PublicClient, wallet: WalletClient, owner: Addr
 }
 
 /** One click for every approval that is not this protocol's own: one wallet prompt when the wallet can batch (EIP-5792). */
-function RevokeAll({ rows, owner, onNote }: { rows: Approval[]; owner: Address; onNote: (n: { done?: string; error?: string }) => void }) {
+function RevokeAll({ rows, owner, flow, dispatch }: { rows: Approval[]; owner: Address; flow: TxState; dispatch: (e: TxEvent) => void }) {
   const client = usePublicClient() as PublicClient | undefined;
   const { data: wallet } = useWalletClient();
   const config = useConfig();
   const { sendCallsAsync } = useSendCalls();
   const queryClient = useQueryClient();
   const risky = rows.filter((r) => r.risk !== "trusted");
-  const [busy, setBusy] = useState<string | undefined>();
+  const busy = flow.k === "pending" ? flow.label : undefined;
   if (risky.length === 0) return null;
 
   async function run() {
     if (!wallet || !client) return;
-    onNote({});
-    setBusy(`Revoking 0 of ${risky.length}…`);
+    dispatch({ t: "start", label: `Revoking 0 of ${risky.length}…` });
     try {
       const r = await revokeAll(
         risky.map((a) => ({ token: a.token as Address, spender: a.spender as Address })),
@@ -190,16 +190,14 @@ function RevokeAll({ rows, owner, onNote }: { rows: Approval[]; owner: Address; 
             if (result.status !== "success") throw new Error("the wallet reported that the batch did not succeed");
           },
           one: async (c) => void (await revokeOne(client, wallet, owner, c)),
-          progress: (d, t) => setBusy(`Revoking ${Math.min(d + 1, t)} of ${t}…`),
+          progress: (d, t) => dispatch({ t: "progress", label: `Revoking ${Math.min(d + 1, t)} of ${t}…` }),
         },
       );
-      onNote({ done: r.mode === "batch" ? `Revoked ${r.done} approvals in one confirmation.` : `Revoked ${r.done} approvals, one confirmation each (this wallet cannot batch).` });
+      dispatch({ t: "mined", text: r.mode === "batch" ? `Revoked ${r.done} approvals in one confirmation.` : `Revoked ${r.done} approvals, one confirmation each (this wallet cannot batch).` });
       await queryClient.invalidateQueries({ queryKey: ["okx-approvals"] });
     } catch (e) {
-      onNote({ error: messageOf(e) });
+      dispatch({ t: "failed", error: messageOf(e) });
       await queryClient.invalidateQueries({ queryKey: ["okx-approvals"] });
-    } finally {
-      setBusy(undefined);
     }
   }
   return (
@@ -221,28 +219,28 @@ function RevokeButton({ approval, owner, disabled, target }: { approval: Approva
   const client = usePublicClient() as PublicClient | undefined;
   const { data: wallet } = useWalletClient();
   const queryClient = useQueryClient();
-  const [state, setState] = useState<{ busy?: boolean; done?: string; error?: string }>({});
+  const [state, dispatch] = useTxFlow();
   async function revoke() {
     if (!wallet || !client) return;
-    setState({ busy: true });
+    dispatch({ t: "start", label: "revoke" });
     try {
       const hash = await revokeOne(client, wallet, owner, { token: approval.token as Address, spender: approval.spender as Address });
-      setState({ done: hash });
+      dispatch({ t: "mined", text: hash });
       await queryClient.invalidateQueries({ queryKey: ["okx-approvals"] });
     } catch (e) {
-      setState({ error: e instanceof Error ? (e.message.split("\n")[0] ?? e.message) : String(e) });
+      dispatch({ t: "failed", error: e instanceof Error ? (e.message.split("\n")[0] ?? e.message) : String(e) });
     }
   }
-  if (state.done) {
+  if (state.k === "done") {
     const url = target.chain.blockExplorers?.default.url;
-    return <span className="good small">Revoked {url ? <a href={`${url}/tx/${state.done}`} target="_blank" rel="noopener noreferrer">tx</a> : null}</span>;
+    return <span className="good small">Revoked {url ? <a href={`${url}/tx/${state.text}`} target="_blank" rel="noopener noreferrer">tx</a> : null}</span>;
   }
   return (
     <>
-      <button type="button" className="danger" disabled={disabled || state.busy} onClick={() => void revoke()} data-testid="revoke">
-        {state.busy ? "Revoking…" : "Revoke"}
+      <button type="button" className="danger" disabled={disabled || state.k === "pending"} onClick={() => void revoke()} data-testid="revoke" data-state={state.k}>
+        {state.k === "pending" ? "Revoking…" : "Revoke"}
       </button>
-      {state.error && <div className="error small">{state.error}</div>}
+      {state.k === "failed" && <div className="error small">{state.error}</div>}
     </>
   );
 }

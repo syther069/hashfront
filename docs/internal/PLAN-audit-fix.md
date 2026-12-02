@@ -448,6 +448,8 @@ Where the app has state machines today:
 | `apps/web/src/Approve.tsx` | **implicit**: 5 `useState`s (`proposed`, `previous`, `busy`, `result`, `scanBlock`) allow impossible mixes (busy + result, result + new scan) | refactor |
 | `apps/web/src/Affected.tsx` | **implicit**, **3 copies** of `{busy, done, error}` (lines ~33, ~175, ~224) for the batch revoke, the row revoke and the note | refactor |
 
+**Status (Dec 2):** done on `refactor/ui-state-machines`: `txFlow.ts` (reducer + `useTxFlow`), `approveFlow.ts` (`approveBlockers` + `approveState`), 13 new unit tests (293 total, README and landing updated), `Affected.tsx` and `Approve.tsx` use them, `data-state` on `affected`, `approve-flow` and each `revoke` button. Web e2e 15/15. Differences from the text below: no separate `scanning` state (the OKX scan stays a blocker, `needsAck` covers the warning); clicking "Cancel release…" clears the previous result text.
+
 **Refactor (no behaviour change; all existing e2e must stay green):**
 1. New file `apps/web/src/txFlow.ts`:
    - a pure reducer `type TxState = {k:"idle"} | {k:"confirm"} | {k:"pending", hash} | {k:"done", text} | {k:"failed", error}`

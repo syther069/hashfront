@@ -12,6 +12,8 @@ import { diffManifests, matchesOnchain, parseManifest, type Manifest } from "@ha
 import { linkFor, publicClientFor, type Target } from "./config.ts";
 import { approvers, contextFor, short, slotOf } from "./chain.ts";
 import { dataSuffix } from "./wallet.ts";
+import { approveBlockers, approveState } from "./approveFlow.ts";
+import { isPending, useTxFlow } from "./txFlow.ts";
 import { useOkbPrice, usd, useTxScan } from "./okx.ts";
 import { ErrorPanel, Loading } from "./ui.tsx";
 import { ArrowLeft, Check, Wallet } from "./icons.tsx";
@@ -60,9 +62,8 @@ function ApproveInner({ target, id }: { target: Target; id: bigint }) {
 
   const [proposed, setProposed] = useState<Loaded>();
   const [previous, setPrevious] = useState<Loaded>();
-  const [busy, setBusy] = useState<string>();
-  const [result, setResult] = useState<{ ok: boolean; text: string }>();
-  const [confirmCancel, setConfirmCancel] = useState(false);
+  // the transaction (idle, confirm cancel, signing, done, failed) is one state machine; see txFlow.ts
+  const [tx, dispatch] = useTxFlow();
   const [scanBlock, setScanBlock] = useState<string>();
 
   // the wallet's own chain, which can be one this page's config does not know (useChainId would not show that)
@@ -86,20 +87,27 @@ function ApproveInner({ target, id }: { target: Target; id: bigint }) {
   const wrongChain = isConnected && walletChainId !== target.chain.id;
   const closed = release.cancelled || release.activated || info.migrated;
 
-  const blockers: string[] = [];
-  if (closed) blockers.push(release.cancelled ? "this release was cancelled" : release.activated ? "this release is already live" : "this gate was migrated");
-  if (!verified) blockers.push("load the release's manifest.json and let it verify against the onchain root");
-  if (!isConnected) blockers.push("connect a maintainer wallet");
-  else if (slot === undefined) blockers.push(`the connected wallet ${short(address ?? "")} is not a maintainer of this gate`);
-  else if (alreadyApproved) blockers.push(`M${slot + 1} already approved this release`);
-  if (scanBlock) blockers.push(scanBlock);
-  if (wrongChain) blockers.push(`switch the wallet to ${target.chain.name}`);
-  else if (isConnected && !walletClient) blockers.push("waiting for the wallet");
+  const blockers = approveBlockers({
+    cancelled: release.cancelled,
+    activated: release.activated,
+    migrated: info.migrated,
+    verified,
+    isConnected,
+    slot,
+    shortAddress: short(address ?? ""),
+    alreadyApproved,
+    scanBlock,
+    wrongChain,
+    chainName: target.chain.name,
+    walletReady: Boolean(walletClient),
+  });
+  const state = approveState({ loading: false, blockers, scanBlock, tx });
+  const pending = isPending(tx);
+  const cancelling = tx.k === "pending" && tx.label === "cancel";
 
   async function send(functionName: "approve" | "cancel") {
     if (!walletClient || !address) return;
-    setBusy(functionName);
-    setResult(undefined);
+    dispatch({ t: "start", label: functionName });
     try {
       // Simulate first: a revert shows the gate's own error before the wallet asks for a signature.
       // Approve always signs the onchain root and chunk count, never values from the manifest.
@@ -112,15 +120,13 @@ function ApproveInner({ target, id }: { target: Target; id: bigint }) {
         const { request } = await client.simulateContract({ ...gate, functionName: "cancel", args: [id] });
         hash = await walletClient.writeContract(request);
       }
+      dispatch({ t: "sent", hash });
       const receipt = await client.waitForTransactionReceipt({ hash });
       if (receipt.status !== "success") throw new Error(`transaction ${hash} reverted`);
-      setResult({ ok: true, text: `${functionName === "approve" ? "Approved" : "Cancelled"} in ${hash}` });
+      dispatch({ t: "mined", text: `${functionName === "approve" ? "Approved" : "Cancelled"} in ${hash}` });
       await queryClient.invalidateQueries();
     } catch (e) {
-      setResult({ ok: false, text: errorText(e) });
-    } finally {
-      setBusy(undefined);
-      setConfirmCancel(false);
+      dispatch({ t: "failed", error: errorText(e) });
     }
   }
 
@@ -173,7 +179,7 @@ function ApproveInner({ target, id }: { target: Target; id: bigint }) {
         {verified && <DiffTable rows={diff} compared={prevVerified} />}
       </section>
 
-      <section className="card">
+      <section className="card" data-testid="approve-flow" data-state={state.k}>
         <h2>2. Approve as a maintainer</h2>
         {!isConnected ? (
           <div className="row">
@@ -214,8 +220,8 @@ function ApproveInner({ target, id }: { target: Target; id: bigint }) {
           </ul>
         )}
         <div className="row">
-          <button type="button" className="primary" disabled={blockers.length > 0 || busy !== undefined} onClick={() => void send("approve")} data-testid="approve">
-            {busy === "approve" ? "Approving…" : (
+          <button type="button" className="primary" disabled={blockers.length > 0 || pending} onClick={() => void send("approve")} data-testid="approve">
+            {tx.k === "pending" && tx.label === "approve" ? "Approving…" : (
               <>
                 <Check /> {`Approve v${id} (root ${short(release.root)})`}
               </>
@@ -223,17 +229,17 @@ function ApproveInner({ target, id }: { target: Target; id: bigint }) {
           </button>
           {!closed && slot !== undefined && !wrongChain && (
             <>
-              {!confirmCancel ? (
-                <button type="button" className="danger" disabled={busy !== undefined} onClick={() => setConfirmCancel(true)}>
+              {tx.k !== "confirm" && !cancelling ? (
+                <button type="button" className="danger" disabled={pending} onClick={() => dispatch({ t: "confirm" })}>
                   Cancel release…
                 </button>
               ) : (
                 <>
                   <span>Cancel v{id.toString()} for good? It can never go live afterwards.</span>
                   <button type="button" className="danger" onClick={() => void send("cancel")}>
-                    {busy === "cancel" ? "Cancelling…" : "Yes, cancel it"}
+                    {cancelling ? "Cancelling…" : "Yes, cancel it"}
                   </button>
-                  <button type="button" onClick={() => setConfirmCancel(false)}>
+                  <button type="button" onClick={() => dispatch({ t: "reset" })}>
                     Keep it
                   </button>
                 </>
@@ -241,9 +247,9 @@ function ApproveInner({ target, id }: { target: Target; id: bigint }) {
             </>
           )}
         </div>
-        {result && (
-          <p className={result.ok ? "good" : "error"} data-testid="tx-result">
-            {result.text}
+        {(tx.k === "done" || tx.k === "failed") && (
+          <p className={tx.k === "done" ? "good" : "error"} data-testid="tx-result">
+            {tx.k === "done" ? tx.text : tx.error}
           </p>
         )}
       </section>
