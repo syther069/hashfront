@@ -258,11 +258,6 @@ code,
 .card > :last-child {
   margin-bottom: 0;
 }
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: var(--s3);
-}
 /* the one thing a visitor must see first: is there an alert, and what to do */
 .hero {
   display: grid;
@@ -341,14 +336,6 @@ th {
 }
 tr.here td {
   background: color-mix(in srgb, var(--base) 80%, var(--accent));
-}
-tr.added td:first-child,
-tr.changed td:first-child {
-  font-weight: 600;
-}
-tr.removed td {
-  text-decoration: line-through;
-  color: var(--muted);
 }
 .pill {
   display: inline-flex;
