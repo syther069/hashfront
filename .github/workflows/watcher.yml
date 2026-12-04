@@ -1,8 +1,12 @@
 name: Hosted watcher
 
-# Keeps the Hashfront watcher running through judging. Every 6 hours a run starts and checks the protected site every
-# 30 s for about 5 h 50 min. Limits (also in the README): GitHub's schedule can drift by minutes, and the gap between two
-# runs can be a few minutes, so this is not a continuous watch. A stopped watcher looks the same as no alert.
+# Keeps the Hashfront watcher running through judging. A run checks the protected site every 30 s for about 5 h 40 min,
+# then starts the next run itself (workflow_dispatch). The schedule below is only a safety net: GitHub dropped most runs
+# of the old 6-hourly cron (4 runs from Dec 2 to Dec 4, with 11 and 26 h gaps), so it now fires twice an hour at odd
+# minutes. The concurrency group keeps one run at a time; a trigger that arrives while a run is going waits, and a newer
+# one replaces it, so those show up as "cancelled" in the list. Not continuous: a minute or two between runs, more if
+# GitHub delays the next one. A stopped watcher looks the same as no alert. Disabling the workflow stops both the
+# schedule and the chain.
 #
 # Secrets (Settings > Secrets and variables > Actions): OKX_API_KEY, OKX_SECRET_KEY, OKX_API_PASSPHRASE,
 # TELEGRAM_BOT_TOKEN, HASHFRONT_PRIVATE_KEY (the reporter key, a burner with a little OKB only).
@@ -11,11 +15,13 @@ name: Hosted watcher
 # Without any of them the run still watches and logs, it just sends nothing.
 on:
   schedule:
-    - cron: "5 */6 * * *"
+    - cron: "17,47 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
+  # only for the last step: start the next run
+  actions: write
 
 concurrency:
   group: hosted-watcher
@@ -47,7 +53,8 @@ jobs:
           path: .watcher
           key: watcher-state-${{ github.run_id }}
           restore-keys: watcher-state-
-      - name: Watch for 5 h 50 min
+      - name: Watch for 5 h 40 min (leaves time for setup, saving state and starting the next run inside the 355 min job limit)
+        id: watch
         shell: bash
         run: |
           # pipefail: without it the exit code below is tee's, and a watcher that dies at start looks like a green run
@@ -66,14 +73,22 @@ jobs:
           if [ "${MAINNET_ALERTS:-}" = "true" ] && [ -n "${HASHFRONT_PRIVATE_KEY:-}" ]; then args+=(--tapesend-to self --alerts-mainnet); fi
           echo "alerts: telegram=$([ -n "${TELEGRAM_CHAT:-}" ] && [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && echo on || echo off) tapesend=$([ "${MAINNET_ALERTS:-}" = "true" ] && echo on || echo off)"
           # 124 is the expected end (timeout), anything else is a real failure
-          timeout 21000 node "${args[@]}" | tee .watcher/watch.jsonl || code=$?
+          timeout 20400 node "${args[@]}" | tee .watcher/watch.jsonl || code=$?
           [ "${code:-0}" -eq 124 ] || [ "${code:-0}" -eq 0 ] || exit "$code"
+          # a run that ended early (a bug that exits 0) must not start the next one, or the chain would loop every minute
+          echo "full=$([ "$SECONDS" -ge 18000 ] && echo yes || echo no)" >> "$GITHUB_OUTPUT"
       - name: Save alert state and baseline
         if: always()
         uses: actions/cache/save@v4
         with:
           path: .watcher
           key: watcher-state-${{ github.run_id }}
+      - name: Start the next run
+        # only after a full run (5 h or more) on main: a failing or early-ending watcher does not loop, a branch does not chain
+        if: success() && github.ref == 'refs/heads/main' && steps.watch.outputs.full == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run watcher.yml --ref main --repo "$GITHUB_REPOSITORY"
       - name: Keep the log (no secrets in it)
         if: always()
         uses: actions/upload-artifact@v4
