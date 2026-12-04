@@ -42,4 +42,4 @@ The user posts it; Claude never sends anything. Keep it as is or shorten it.
 |---|---|---|---|---|---|---|---|---|---|
 | | | | | | | | | | |
 
-Quotes go into the README only with the person's permission, word for word. Pricing in `docs/business.md` stays a hypothesis until a reply supports it.
+Quotes go into the README only with the person's permission, word for word. Pricing in `BUSINESS.md` stays a hypothesis until a reply supports it.
