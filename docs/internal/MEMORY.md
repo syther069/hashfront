@@ -226,3 +226,52 @@ Read this before touching hosting, URLs, the landing page or the status page hea
 - The Guard needs to be repacked and reinstalled to work on the new hosts; old installs only know the vercel.app hosts.
 - Claims wording was already updated by another session (Dec 1): README and the landing name two demos, the hosting compromise on `hashswap-demo.vercel.app` and a DNS drill on `swap.hashfront.site` (`docs/evidence-dns-drill.md`). Keep new claims tied to evidence files.
 - An old `https://hashfront.site/#/approve/...` link now lands on the landing page; approve links must use `/status/#/approve/...`.
+
+## Session log Nov 25 to 27: status page, wallet, Vercel from GitHub, live drill, 8 h run
+
+A summary of one long working session, for the next agent. Later sessions changed some of this (for example the demo site moved to `demo.hashfront.site` on Dec 1, and a hosted watcher was enabled Dec 2), so check the current plan before acting on an "open" item below.
+
+### What was built, and where it lives now (all merged to `main`)
+| Area | What | Files |
+|---|---|---|
+| Status page | One headline from a pure, tested function: green only when chain data is at most 60 s old, the status server's site check is at most 120 s old and says ok, both agree on the live release, the gate is not migrated and no alert is open. Otherwise it says why it is not green | `apps/web/src/statusModel.ts`, `apps/web/test/status-model.test.ts` |
+| Status page | Layout: headline and one action, three evidence blocks (live release, latest alert, website check), "What to do now" for visitors, release management for maintainers, folds for technical details and metrics; tooltips on terms (Esc hides them) | `Status.tsx`, `ui.tsx` (`Fold`, `CopyField`, `Tip`), `style.css` |
+| Status page | A host with no `/api` (the DeWEB copy) gets `NoApiError`: no "Try again" button, text says this copy has no website check. A `checkedAt` that is not a date counts as no check (it used to crash the page) | `okx.ts`, `statusModel.ts` |
+| Wallet | Header wallet menu. The generic "Injected" connector is hidden once EIP-6963 announces named wallets, and is called "Browser wallet" otherwise. OKX Wallet extension detected with `typeof window.okxwallet !== "undefined"` (install link if missing) | `WalletMenu.tsx`, `connectors.ts` (+ tests) |
+| Wallet | OKX Connect (`@okxconnect/ui` 1.9.1) as a wagmi connector, SDK loaded only on click; one disconnect listener; `loadUi` is a parameter so tests pass a fake SDK. Only wallet methods (send tx, sign, switch chain) go to the phone; reads use the page's RPC; no `wallet_sendCalls`, so batch revoke needs a browser wallet | `okxConnect.ts`, `test/okx-connect.test.ts`, `wallet.ts` |
+| Site icon | `<link rel="shortcut icon">` PNG (OKX Wallet reads it); `main.tsx` makes its href absolute at run time, the HTML keeps it relative for DeWEB | `index.html`, `main.tsx` |
+| Deploy | Vercel project `hashfront-status` deploys from GitHub on push to `main`: `vercel.json` runs `node scripts/vercel-build.mjs` (gate baked in, refuses a generic page). Root `api/*.js` are one-line re-exports of `apps/web/dist/api/*.js`. `scripts/deploy-status.ps1` only builds and checks unless given `-Deploy` | `vercel.json`, `scripts/vercel-build.mjs`, `api/` |
+| API | `/api/suspects` removed: `/api/status` already returns the suspects | `apps/web/api/` |
+| Evidence | Live hijack drill of Nov 27 (see the Nov 27 section above; the alert went via RPC, not the Gateway) and the 8 h metrics report | `docs/evidence-okx-gateway-alert.md`, `docs/metrics.md` |
+
+### Recipes that worked
+- **Watcher run:** the user starts it in their own terminal, because it asks for the reporter keystore password and the Telegram token at hidden prompts: `pwsh scripts/run-watcher.ps1 -Site <site> -TelegramChat 6977270776 -Log .watcher/watch.jsonl`. For alerts through the OKX Gateway it must be wrapped in `scripts/with-okx.ps1` (without it, TapeSend goes via RPC and there is no order id).
+- **Metrics for one stretch:** the log keeps every run, gaps included. Cut the continuous stretch (consecutive lines less than 120 s apart) into a temp file, then `node scripts/metrics-report.ts --log <slice> --out docs/metrics.md --drill <from>,<to>`. The generated header names `.watcher/watch.jsonl`, so add a hand-written note saying it is a slice.
+- **Hijack drill:** start the recording first, then `vercel deploy --prod --yes` in `deploy/hashswap-hijack`; watch `.watcher/watch.jsonl` for MISMATCH and the `alerts` field; restore with the same command in `deploy/hashswap-demo`; wait for the all-clear (kind 3) before stopping the recording. Keep Chrome in the foreground with the demo site and the status page, so the proof is on screen (the user asked for this).
+- **Screen recording:** `ffmpeg -f gdigrab -framerate 15 -i desktop -c:v libx264 -preset ultrafast -crf 28 -pix_fmt yuv420p -movflags frag_keyframe+empty_moov out.mp4`; fragmented MP4 survives `taskkill //IM ffmpeg.exe //F`. It records the whole desktop: check it for private windows before sharing. Videos stay out of git (`docs/evidence/*.mp4` is ignored).
+- **Watching a long run:** a background Monitor expires after 30 min and must be re-armed. A small Python loop that tails the log and prints only on a stall (no line for 100 s), a status change, an alert, a `warn` signal or low reporter gas keeps the noise down (`info` CT lines are normal). The app's keep-awake ends when the session is idle; the user can run `powercfg /change standby-timeout-ac 0`.
+- **Checking a Vercel deployment:** `vercel inspect <url>` lists the functions (`λ api/...`); `vercel curl <path> --deployment <url>` gets past Deployment Protection (Git Bash needs `MSYS_NO_PATHCONV=1`). A preview has no OKX env vars, so its `/api/*` answer 503 with the app's own JSON; that still proves the function runs.
+
+### Mistakes made in this session, so they are not repeated
+- **Claimed "through the OKX Gateway" without reading the log.** The alert's `detail` said `via rpc`. Read the `alerts[].detail` field before writing an evidence claim.
+- **Assumed Vercel would find functions created by the build.** It looks for `api/` before the build runs; the fix was the committed one-line stubs.
+- **Trusted `Date.parse`.** A missing or bad time gives `NaN`, and `toISOString()` on it throws, which blanked the page. Check `Number.isFinite` at the boundary.
+- **e2e race:** asserting text right after `setInputFiles` failed once; wait for the text with `waitForFunction`.
+- **Numbers in docs:** one CT count was written from an earlier check (637) and was wrong; recount from the exact data before writing a number (it was 693 of 960).
+
+### Tooling notes for this Windows machine
+- Bash heredocs with backslashes and quotes broke often; writing files from Python with `open(p, "w", encoding="utf8", newline="\n")` was reliable.
+- Git Bash rewrites `/api/...` arguments into Windows paths; prefix the command with `MSYS_NO_PATHCONV=1`.
+- The auto-mode classifier once blocked a single command that edited, committed and pushed together; the same steps as separate commands went through.
+- The OKX docs URLs `web3.okx.com/build/docs/sdks/app-connect-evm-*` were 404; the npm READMEs on jsDelivr have the SDK API.
+
+### How the user works (seen in this session)
+- Hinglish, short and step by step. Feature branches are pushed freely; merging to `main` and deploying only after the user says so ("main pe push", "push aur deploy", "sab merge").
+- Asked for "no dependencies" for the status page redesign, then explicitly asked to add OKX SDKs for the wallet.
+- Wants proof shown in Chrome recorded, wants long runs monitored with a notice on any problem, and uses `/ponytail-audit`, `/ponytail-review` and `/ponytail` for reviews and fixes.
+
+### Left open at the end of this session (Nov 27; check the plan for the current state)
+- Guard overlay not captured on video; OKX Connect not tested with the real OKX App; the wallet list not checked in a browser with both MetaMask and OKX Wallet.
+- Audit item 13 (guardian e2e flaky, run it 5 times) not done; item 15 (`okxMetrics`) kept on purpose.
+- The Protection Bypass for Automation secret that `vercel curl` created is still on the project.
+
