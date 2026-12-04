@@ -365,9 +365,9 @@ function WatcherHealth({ s }: { s: Snapshot }) {
         <a href={METRICS_URL} target="_blank" rel="noopener noreferrer">metrics report</a>.
       </p>
       <p className="muted" data-testid="hosted-watcher">
-        A hosted watcher runs on GitHub Actions in six-hour runs; see the{" "}
+        A hosted watcher runs on GitHub Actions in runs of about six hours, each starting the next; see the{" "}
         <a href="https://github.com/syther069/hashfront/actions/workflows/watcher.yml" target="_blank" rel="noopener noreferrer">latest runs</a>.
-        The schedule can drift by minutes, so the runs are not back to back.
+        There is a short gap between runs, longer if GitHub delays one, so the list shows the real coverage.
       </p>
     </div>
   );
