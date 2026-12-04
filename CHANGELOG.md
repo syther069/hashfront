@@ -44,7 +44,7 @@ Hashfront for X Layer TapeOut Accelerate. Dates are 2026. This is written for th
 - `ApprovalRisk` has a new top level, `attacker`.
 
 ### Not done, on purpose
-- Registrar takeover, nameserver change and DNSSEC removal are not exercised live; they are tested on fixtures and read-only `example.org` lookups. (We own `hashfront.site` since Dec 1; the DNS drill is in `docs/evidence-dns-drill.md`.)
+- Registrar takeover, a CNAME change on its own and DNSSEC removal are not exercised live; they are tested on fixtures and read-only `example.org` lookups. A nameserver change was seen live once, unplanned, in the Dec 1 DNS drill (`docs/evidence-dns-drill.md`), which also explains why that drill is not a clean CNAME test.
 - A second vantage point (A3) was cut after the review.
 - The guardian pause (C2) is a fork-only experiment: it is not deployed anywhere and the watcher refuses it on mainnet.
 

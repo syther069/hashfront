@@ -306,7 +306,7 @@ const FAQ = [
   },
   {
     title: "What does it catch?",
-    body: "A host or domain serving a changed app. Two live demos on mainnet: a hosting compromise (a bad build on hashswap-demo.vercel.app) and a DNS drill on swap.hashfront.site on Dec 1, where we repointed the record in our own DNS panel and the onchain alert was mined about 60 s later. A registrar takeover, a nameserver change and DNSSEC removal are tested on recorded responses only.",
+    body: "A host or domain serving a changed app. Two live demos on mainnet: a hosting compromise (a bad build on hashswap-demo.vercel.app) and a DNS drill on swap.hashfront.site on Dec 1, where we changed our own domain's DNS, nameservers included, and the onchain alert was mined within about a minute of the nameserver change. A registrar takeover and DNSSEC removal are tested on recorded responses only.",
   },
   {
     title: "How is this different from monitoring tools?",
