@@ -50,7 +50,9 @@ Every frontend release is approved by maintainers through a **TapeOut policy cir
 | TapeOut features used | circuit, DeWEB, TapeSend and the circuit NFT; see [Where TapeOut is used](#where-tapeout-is-used) |
 | Target users | DeFi protocol teams and the people who use their frontends |
 | Users so far | no external users yet, and no interviews were completed |
-| Revenue model | free tier with a self-hosted watcher; paid plan with a hosted watcher (planned: a second vantage point), about $99 to $299 per month (an estimate, not validated); see [`docs/business.md`](docs/business.md) |
+| Revenue model | free: the team runs the watcher itself; paid: we run an always-on watcher on a dedicated cloud instance for the protocol (Hosted, about $99 per month) or two instances (Protected, about $299 per month, second region planned). Estimates, not validated; see [`docs/business.md`](docs/business.md) |
+| How we reach them | X Layer and TapeOut builders first (free to self-host), X Layer DeFi teams from public lists, teams hit by past hijacks, the "Protected by Hashfront" badge on protected sites, and wallets that read the public status feed |
+| Why they pay and keep using it | one avoided hijack is worth years of the paid plan; every release goes through the gate; the value is a watcher that never stops, which is what the paid plans run |
 | New work during the event | all of it: the repository was started on Nov 18, 2026 |
 
 ## The problem, with numbers
@@ -71,7 +73,7 @@ Users can't see the difference, and teams usually find out from their users.
 ## Who uses it, and who pays
 
 - **Users:** a DeFi protocol team and the people who use its frontend. No interviews were completed and there are no external users yet; the problem evidence is the public incident reports above.
-- **Payer:** the protocol. X Layer protocols get a free tier with a self-hosted watcher. A hosted watcher (planned: a second vantage point) is the paid plan (for example $99-299 per month).
+- **Payer:** the protocol. The free plan is self-hosted: the team runs the watcher on its own machine or GitHub Actions. The paid plans are an always-on watcher that we run on a dedicated cloud instance per protocol (about $99-299 per month, an estimate), because servers, API quota, alert gas and on-call cost money for every protocol.
 - The reasoning, with loss per incident against price, is in [`docs/business.md`](docs/business.md).
 
 ## Alternatives vs Hashfront

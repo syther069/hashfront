@@ -85,7 +85,7 @@ export const PROBLEM_RULES = [
 export const BUILT_ON = ["X Layer", "TapeOut", "DeWEB", "TapeSend", "OKX Onchain OS"];
 
 export const PLANS = [
-  { name: "Free (X Layer protocols)", price: "$0", detail: "self-hosted watcher, CLI, status page, onchain alerts, verified copy on DeWEB" },
-  { name: "Hosted (est.)", price: "$99 per month", detail: "hosted watcher with 24/7 uptime, Telegram alerts, CT and DNSSEC signals" },
-  { name: "Protected (est.)", price: "$299 per month", detail: "hosted plus a second vantage point (planned), attacker-address reports" },
+  { name: "Free (X Layer protocols)", price: "$0", detail: "you run the watcher on your own machine or GitHub Actions; CLI, status page, onchain alerts, verified copy on DeWEB" },
+  { name: "Hosted (est.)", price: "$99 per month", detail: "we run an always-on watcher on a dedicated cloud instance for you, restarted if it stops; alert gas topped up; priority help" },
+  { name: "Protected (est.)", price: "$299 per month", detail: "Hosted plus a second instance in another region (planned), incident review and attacker-address reports" },
 ];
