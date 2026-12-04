@@ -21,7 +21,7 @@ export const LINKS = {
   evidenceGateway: blob("docs/evidence-okx-gateway-alert.md"),
   evidenceRehearsal: blob("docs/evidence-hijack-rehearsal.md"),
   metrics: blob("docs/metrics.md"),
-  business: blob("docs/business.md"),
+  business: blob("BUSINESS.md"),
   circuits: blob("circuits/README.md"),
   gate: "https://www.oklink.com/xlayer/address/0xAF96CA14DB35420BF46b6Ab8feB513306B7D80F6",
   alertTx: "https://www.oklink.com/xlayer/tx/0x82b65f3a619cbfa11fc8b7a9ebbd2dc304563cc26313f56132b0b243ec723a90",
