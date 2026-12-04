@@ -14,6 +14,8 @@ export const LINKS = {
   x: "https://x.com/hashfront_OKX",
   readme: `${GITHUB}#readme`,
   protect: `${GITHUB}#run-it-yourself`,
+  onboarding: blob("docs/onboarding-15min.md"),
+  watcherRuns: `${GITHUB}/actions/workflows/watcher.yml`,
   // there is no GitHub Release yet, so the Guard link goes to its README (install steps)
   guard: blob("apps/guard/README.md"),
   evidenceGateway: blob("docs/evidence-okx-gateway-alert.md"),
@@ -85,7 +87,7 @@ export const PROBLEM_RULES = [
 export const BUILT_ON = ["X Layer", "TapeOut", "DeWEB", "TapeSend", "OKX Onchain OS"];
 
 export const PLANS = [
-  { name: "Free (X Layer protocols)", price: "$0", detail: "you run the watcher on your own machine or GitHub Actions; CLI, status page, onchain alerts, verified copy on DeWEB" },
-  { name: "Hosted (est.)", price: "$99 per month", detail: "we run an always-on watcher on a dedicated cloud instance for you, restarted if it stops; alert gas topped up; priority help" },
+  { name: "Free (X Layer protocols)", price: "$0", detail: "You run the watcher on your own machine or GitHub Actions; CLI, status page, onchain alerts, verified copy on DeWEB" },
+  { name: "Hosted (est.)", price: "$99 per month", detail: "We run an always-on watcher on a dedicated cloud instance for you, restarted if it stops; alert gas topped up; priority help" },
   { name: "Protected (est.)", price: "$299 per month", detail: "Hosted plus a second instance in another region (planned), incident review and attacker-address reports" },
 ];
