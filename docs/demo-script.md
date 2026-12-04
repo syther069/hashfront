@@ -39,7 +39,7 @@ The rules recommend no more than three minutes. Record at 1080p with the browser
 | 1:50-2:15 | Tab 2 with the Guard: the overlay, then Swap: the wallet signature is rejected with 4001 | "The Guard reads the same feed and blocks the signature in the browser, before the user signs." |
 | 2:15-2:30 | Tab 3: open alert and the suspected attacker address; "Am I affected?" then "Revoke all risky" | "The status page names the address that appears only in the hijacked build, and a user can revoke risky approvals." |
 | 2:30-2:40 | Tab 4 verified copy | "The verified copy comes from chain. The attacker cannot touch it." |
-| 2:40-2:50 | A 10-second card: the Dec 1 DNS drill tx on OKLink, caption "DNS drill, Dec 1, real tx" (https://www.oklink.com/xlayer/tx/0x42948d088856d85bf485d59354a1dca828de5cee874a1b1e6e5cb09fd86d9f7f) | "On Dec 1 we repointed a record in our own DNS panel. The watcher's DNS signal raised the alert on chain within about a minute. It was our own record, not a registrar takeover." |
+| 2:40-2:50 | A 10-second card: the Dec 1 DNS drill tx on OKLink, caption "DNS drill, Dec 1, real tx" (https://www.oklink.com/xlayer/tx/0x42948d088856d85bf485d59354a1dca828de5cee874a1b1e6e5cb09fd86d9f7f) | "On Dec 1 we changed our own domain's DNS, nameservers included. The watcher's DNS signal raised the alert on chain within about a minute. It was our own domain, not a registrar takeover." |
 | 2:50-3:00 | The restore deploy, the all-clear on Telegram, then the end card | "One all-clear when it is fixed." |
 
 **End card:** the three links (https://hashfront.site, the GitHub repo, the status page) and the line "Built on X Layer · TapeOut · DeWEB · TapeSend · OKX Onchain OS".

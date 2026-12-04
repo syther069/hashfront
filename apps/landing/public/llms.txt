@@ -31,6 +31,6 @@ Built for X Layer TapeOut Accelerate (Build X Series). MIT licence. No external 
 
 ## Limits
 - One watcher vantage point. The hosted watcher runs in six-hour GitHub Actions runs, so it is not continuous.
-- A registrar takeover, a nameserver change and DNSSEC removal are tested on recorded responses only.
+- A registrar takeover, a CNAME change on its own and DNSSEC removal are tested on recorded responses only. A nameserver change was seen live once, unplanned, in the Dec 1 DNS drill.
 - The Guard browser extension protects only people who installed it.
 - Full list: https://github.com/syther069/hashfront#honest-limitations
