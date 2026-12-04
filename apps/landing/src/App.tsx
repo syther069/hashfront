@@ -185,19 +185,6 @@ function Problem() {
   );
 }
 
-function FactPanel() {
-  return (
-    <div className="flex h-full flex-col justify-center gap-4 bg-[var(--base)] p-6 text-[var(--text)] sm:p-10">
-      <p className="text-[length:var(--fs-2)] font-bold leading-tight text-[var(--ink)]">One alert, two places.</p>
-      <ul className="space-y-3">
-        <li>Telegram, for the team.</li>
-        <li>An onchain TapeSend message with fixed text and no links.</li>
-      </ul>
-      <p className="text-sm text-[var(--muted)]">Real proof: the Nov 30 alert and all-clear transactions on OKLink (linked under the text).</p>
-    </div>
-  );
-}
-
 function shots(name: string, alt: string, label?: string, size: [number, number] = [1600, 1000]): Pick<WhereItem, "shot" | "inlineShot"> {
   const common = { name, width: size[0], height: size[1], className: "h-full w-full" };
   return {
@@ -224,8 +211,7 @@ const FEATURES: WhereItem[] = [
     mark: <BellNotification aria-hidden className={ICON} />,
     title: "Alerts users, not just the team",
     body: "Telegram plus an onchain TapeSend alert with fixed text and no links, so the alert itself can't be phished.",
-    shot: <FactPanel />,
-    inlineShot: <div className="aspect-[16/10] min-h-64"><FactPanel /></div>,
+    ...shots("telegram-alert", "The bot's two messages from the Nov 30 mainnet run: the alert that the website does not match approved release v2, and the all-clear two minutes later, each with its observed hash.", "Re-created from the bot's real messages"),
     extra: (
       <>
         <AnimatedLink href={LINKS.alertTx} className="py-2">Alert tx on OKLink</AnimatedLink>
