@@ -4,7 +4,8 @@ import { concatHex, decodeEventLog, formatEther, type Hex } from "viem";
 import { releaseGateAbi, siteRegistryAbi } from "./abi.ts";
 import { UsageError } from "./chains.ts";
 import { sendGateTx, type Context } from "./context.ts";
-import { approvalCount, readFile, readGateInfo, readPolicy, readRelease, stagedPath } from "./gate.ts";
+import { approvalCount, readFile, readGateInfo, readPolicy, readRelease, stagedPath, type GateInfo } from "./gate.ts";
+import { releasePhase } from "./phase.ts";
 import { buildManifest, CHUNK_SIZE, parseManifest, sha256Hex, splitChunks, type Manifest } from "./manifest.ts";
 
 export async function loadManifest(file: string): Promise<Manifest> {
@@ -205,17 +206,28 @@ export function describeBits(bits: number): string {
 const ALERT_LABEL: Record<number, string> = { 1: "website mismatch", 2: "domain records changed", 3: "all clear" };
 
 type ReleaseView = ReturnType<typeof releaseView>;
-function releaseView(r: Awaited<ReturnType<typeof readRelease>>, live: bigint) {
-  // "retired": it was live once and a newer release replaced it (activating it again reverts, NotNewer)
+function releaseView(r: Awaited<ReturnType<typeof readRelease>>, info: GateInfo, wouldAllow?: boolean) {
+  const live = info.liveRelease;
+  // `state` is kept for older readers; `phase` and `next` (./phase.ts) are the full lifecycle, the same words the
+  // status page uses
   const state = r.cancelled ? "CANCELLED" : live === r.id ? "LIVE" : r.activated ? "retired" : r.sealedAt !== 0n ? "sealed" : "staging";
+  const { phase, next } = releasePhase(r, info, wouldAllow);
   return {
     id: Number(r.id),
     state,
+    phase,
+    next,
     root: r.root,
     chunks: { uploaded: Number(r.uploadedChunks), total: Number(r.totalChunks) },
     sealedAt: r.sealedAt === 0n ? null : new Date(Number(r.sealedAt) * 1000).toISOString(),
     approvals: ["M1", "M2", "M3"].filter((_, i) => r.approvals & (1 << i)),
   };
+}
+
+/** The gate's wouldAllow(id), asked only where it can matter: a sealed, newer, uncancelled release. */
+async function canActivate(ctx: Context, r: Awaited<ReturnType<typeof readRelease>>, info: GateInfo): Promise<boolean | undefined> {
+  if (r.sealedAt === 0n || r.cancelled || r.activated || r.id <= info.liveRelease || info.migrated) return undefined;
+  return (await readPolicy(ctx, r.id)).allow;
 }
 
 /** The same facts `status` prints, as one plain object (for `status --json`). Reads only; needs no key. */
@@ -225,7 +237,10 @@ export async function statusReport(ctx: Context, id?: bigint) {
   if (id !== undefined) ids.push(id);
   else for (let n = info.releaseCount; n >= 1n && ids.length < 8; n--) ids.push(n);
   const [releases, last] = await Promise.all([
-    Promise.all(ids.map(async (n) => releaseView(await readRelease(ctx, n), info.liveRelease))),
+    Promise.all(ids.map(async (n) => {
+      const r = await readRelease(ctx, n);
+      return releaseView(r, info, await canActivate(ctx, r, info));
+    })),
     ctx.publicClient.readContract({ address: ctx.gate, abi: releaseGateAbi, functionName: "lastAlert" }),
   ]);
   const [kind, at, release, observed] = last;
@@ -281,9 +296,10 @@ export async function cmdStatus(ctx: Context, id?: bigint, json = false): Promis
   const target = id ?? (info.releaseCount > 0n ? info.releaseCount : undefined);
   if (target === undefined) return;
   const r = await readRelease(ctx, target);
-  const v: ReleaseView = releaseView(r, info.liveRelease);
+  const v: ReleaseView = releaseView(r, info, await canActivate(ctx, r, info));
   ctx.log(`
 release v${target} (${v.state})`);
+  ctx.log(`  phase     ${v.phase}: ${v.next}`);
   ctx.log(`  root      ${r.root}`);
   ctx.log(`  chunks    ${r.uploadedChunks}/${r.totalChunks} uploaded`);
   ctx.log(`  sealed    ${v.sealedAt ?? "no"}`);

@@ -53,7 +53,7 @@ cd contracts && bash script/rehearse-deploy.sh # mainnet deploy order on a local
 
 ## How to check the live deployment
 Read-only, no keys. Run `npm ci` once.
-- `node packages/cli/src/main.ts status --gate 0xAF96CA14DB35420BF46b6Ab8feB513306B7D80F6 --json`: gate, circuit, maintainers, timelock, frozen, `liveRelease`, `releases[]`, `lastAlert{kind,label,at,open}` as one JSON object (drop `--json` for text).
+- `node packages/cli/src/main.ts status --gate 0xAF96CA14DB35420BF46b6Ab8feB513306B7D80F6 --json`: gate, circuit, maintainers, timelock, frozen, `liveRelease`, `releases[]` (each with `phase` and `next`: awaiting-approvals, uploading, ready-to-seal, sealed, ready, live, retired, outdated or cancelled, from `packages/cli/src/phase.ts`, the same words as the status page), `lastAlert{kind,label,at,open}` as one JSON object (drop `--json` for text). The status page puts the same phase in `data-phase` on each release card and the headline kind in `data-kind`; copy buttons carry `data-copy` (idle, copied, failed).
 - `curl https://hashfront.site/api/status`: the feed the Guard reads (`site`, `status`, `alertOpen`, `liveRelease`, `rootHash`, `assets`). `npm run check:live` fails when its `site` is not the protected origin.
 - `curl https://hashfront.site/api/price`: OKX OKB price.
 - One watcher per state dir (see above).

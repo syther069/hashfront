@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { badgeSnippet, tapesendEndpoint } from "@hashfront/cli/snippets";
+import { phaseLabel } from "@hashfront/cli/phase";
 import { usePublicClient } from "wagmi";
 import type { PublicClient } from "viem";
 import { dewebUrl, linkFor, publicClientFor, type Target } from "./config.ts";
@@ -11,6 +12,7 @@ import { NoApiError, useOkbPrice, useSiteStatus, type SiteStatus } from "./okx.t
 import { ageText, statusOf, type Action, type StatusView } from "./statusModel.ts";
 import { OpenNewWindow, Refresh, ShieldAlert, ShieldCheck, WarningTriangle } from "./icons.tsx";
 import { CopyField, Fold, Loading, Tip } from "./ui.tsx";
+import { useCopy } from "./copy.ts";
 
 type Table = { ok: true; rows: Row[]; v1: boolean } | { ok: false; error: string };
 
@@ -455,11 +457,14 @@ function Releases({ s, target }: { s: Snapshot; target: Target }) {
   return (
     <div className="releases" data-testid="releases">
       {s.releases.map((r) => (
-        <article className="release" key={r.id.toString()} data-testid={`release-${r.id}`}>
+        <article className="release" key={r.id.toString()} data-testid={`release-${r.id}`} data-phase={r.phase}>
           <header>
             <h3>v{r.id.toString()}</h3>
-            <span className={`pill ${r.status}`}>{stateLabel(r)}</span>
+            <span className={`pill ${r.status}`}>{phaseLabel(r, r.phase)}</span>
           </header>
+          <p className="small muted release-next" data-testid={`release-next-${r.id}`}>
+            {r.next}
+          </p>
           <dl className="facts">
             <dt>Approval signs</dt>
             <dd>
@@ -493,7 +498,7 @@ function Releases({ s, target }: { s: Snapshot; target: Target }) {
             </dt>
             <dd>{r.status === "pending" ? (r.wouldAllow ? <span className="good">yes</span> : "no") : "–"}</dd>
           </dl>
-          {r.status === "pending" && (
+          {r.status === "pending" && r.phase !== "outdated" && (
             <p className="release-action">
               <a className="btn" href={linkFor(target, `#/approve/${r.id}`)}>
                 Review and approve v{r.id.toString()}
@@ -505,12 +510,6 @@ function Releases({ s, target }: { s: Snapshot; target: Target }) {
       ))}
     </div>
   );
-}
-
-function stateLabel(r: ReleaseRow): string {
-  if (r.status !== "pending") return r.status;
-  if (r.sealedAt === 0n) return `uploading ${r.uploadedChunks}/${r.totalChunks}`;
-  return "sealed";
 }
 
 function timelockText(r: ReleaseRow, s: Snapshot): string {
@@ -582,7 +581,7 @@ function Policy({ s, table }: { s: Snapshot; table: Table }) {
 function Badge({ target }: { target: Target }) {
   const src = linkFor(target, "badge.html");
   const snippet = badgeSnippet(src);
-  const [copied, setCopied] = useState(false);
+  const [copyState, copy] = useCopy();
   return (
     <section className="subsection">
       <h3>“Protected by Hashfront” badge</h3>
@@ -592,13 +591,8 @@ function Badge({ target }: { target: Target }) {
       </p>
       <iframe src={src} title="Hashfront badge preview" width={240} height={32} className="badge-preview" />
       <pre className="snippet">{snippet}</pre>
-      <button
-        type="button"
-        onClick={() => {
-          void navigator.clipboard.writeText(snippet).then(() => setCopied(true));
-        }}
-      >
-        {copied ? "Copied" : "Copy snippet"}
+      <button type="button" data-copy={copyState} onClick={() => copy(snippet)}>
+        {copyState === "copied" ? "Copied" : copyState === "failed" ? "Could not copy: select the snippet above" : "Copy snippet"}
       </button>
     </section>
   );

@@ -32,6 +32,7 @@
     "./keystore": "./src/keystore.ts",
     "./merkle": "./src/merkle.ts",
     "./gate": "./src/gate.ts",
+    "./phase": "./src/phase.ts",
     "./context": "./src/context.ts",
     "./chains": "./src/chains.ts",
     "./package.json": "./package.json",
