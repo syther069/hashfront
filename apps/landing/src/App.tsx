@@ -522,7 +522,6 @@ function Footer() {
         <li><AnimatedLink href={LINKS.readme} className="py-2">README</AnimatedLink></li>
         <li><AnimatedLink href={LINKS.x} className="py-2">X</AnimatedLink></li>
       </ul>
-      <p className="mt-6">Some motion adapted from <AnimatedLink href="https://skiper-ui.com" className="text-[var(--text)]">Skiper UI</AnimatedLink> (skiper-ui.com), free version. Icons: <AnimatedLink href="https://iconoir.com" className="text-[var(--text)]">Iconoir</AnimatedLink> (MIT).</p>
     </footer>
   );
 }

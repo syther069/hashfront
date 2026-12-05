@@ -71,6 +71,13 @@ The way in is the free plan: `hashfront init` sets up the gate in one command, a
 - **The watch has to be continuous.** A hijack can happen on any night; the value is in the watcher never stopping, which is exactly what the paid plans run.
 - **Users learn the habit.** Once a community pins the status page and the verified link, the team keeps them.
 
+## Talk to us
+
+Protocol teams that want a free pilot, a hosted watcher, or help setting up the gate:
+
+- **X:** send a DM to [@hashfront_OKX](https://x.com/hashfront_OKX)
+- **Email:** [sytherrhere12@gmail.com](mailto:sytherrhere12@gmail.com)
+
 ## Open questions
 
 - **Willingness to pay is untested.** No team interviews were completed and there are no paying customers. The prices above are a hypothesis based on loss per incident, not on replies.
