@@ -3,8 +3,8 @@ import { ArrowUpRight } from "iconoir-react";
 import { cn } from "../lib/cn.ts";
 
 /**
- * Animated links, adapted from Skiper 40 by Skiper UI (https://skiper-ui.com/v1/skiper40). Free version, attribution is
- * shown in the footer.
+ * Animated links, adapted from Skiper 40 by Skiper UI (https://skiper-ui.com/v1/skiper40). Free version, credited in
+ * CREDITS.md at the repository root.
  *
  * Changes from the source: plain <a> in place of next/link, an Iconoir arrow, real focus states as well as hover, and
  * only the three underline variants (the block variants were not needed).

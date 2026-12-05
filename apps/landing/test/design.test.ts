@@ -110,11 +110,13 @@ test("every screen the page uses exists as a .webp with the og image beside it",
   assert.ok(existsSync(path.join(publicDir, "og.png")));
 });
 
-test("the footer credits Skiper UI and Iconoir (animated-link, card-stack and PLAN-landing promise it)", () => {
-  const app = readFileSync(path.join(import.meta.dirname, "../src/App.tsx"), "utf8");
-  const footer = app.slice(app.indexOf("function Footer()"));
-  assert.match(footer, /Skiper UI/);
-  assert.match(footer, /Iconoir/);
+test("CREDITS.md credits Skiper UI (its free version requires attribution) and keeps Iconoir's MIT notice", () => {
+  const credits = readFileSync(path.join(import.meta.dirname, "../../../CREDITS.md"), "utf8");
+  assert.match(credits, /Skiper UI/);
+  assert.match(credits, /animated-link\.tsx/);
+  assert.match(credits, /card-stack\.tsx/);
+  assert.match(credits, /Iconoir/);
+  assert.match(credits, /Copyright \(c\) 2021 Luca Burgio/);
 });
 
 test("the unit-test count on the landing page is the one in the README", () => {

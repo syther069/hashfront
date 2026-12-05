@@ -10,8 +10,8 @@ export interface StackCard {
 
 /**
  * Screens that stack as you scroll, each one rising over the last as it shrinks and tilts away. The idea and the numbers
- * are adapted from Skiper 17 (StickyCard_002) by Skiper UI (https://skiper-ui.com/v1/skiper17), free version, attribution
- * is shown in the footer. The source used GSAP ScrollTrigger; this version uses framer-motion's useScroll and a sticky frame.
+ * are adapted from Skiper 17 (StickyCard_002) by Skiper UI (https://skiper-ui.com/v1/skiper17), free version, credited
+ * in CREDITS.md at the repository root. The source used GSAP ScrollTrigger; this version uses framer-motion's useScroll and a sticky frame.
  *
  * Changes from the source: cards hold a title and a real screen, and pinning is on only with motion allowed, so otherwise
  * the cards are a plain column.

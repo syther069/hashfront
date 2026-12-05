@@ -318,4 +318,6 @@ hashfront init --site https://app.example.org --maintainers 0xM1,0xM2,0xM3 \
 - **X:** DM [@hashfront_OKX](https://x.com/hashfront_OKX)
 - **Email:** [sytherrhere12@gmail.com](mailto:sytherrhere12@gmail.com)
 
+Third-party credits and licence notices (Skiper UI, Iconoir, Space Grotesk): [`CREDITS.md`](CREDITS.md).
+
 Built by [syther069](https://github.com/syther069).
