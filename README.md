@@ -177,6 +177,8 @@ Keys stay server side (Vercel encrypted env, GitHub secrets, or a hidden prompt)
 | **Hosted** | $99 per month | we do, on a dedicated cloud instance, restarted if it stops, alert gas topped up |
 | **Protected** | $299 per month | we do, on two instances (second region planned), with incident review |
 
+Want a free pilot or a hosted watcher for your protocol? DM [@hashfront_OKX](https://x.com/hashfront_OKX) on X or email [sytherrhere12@gmail.com](mailto:sytherrhere12@gmail.com).
+
 How we reach teams, why they pay and keep using it, and the cost of a hosted watcher: [`BUSINESS.md`](BUSINESS.md). Prices are a hypothesis, not validated by paying customers.
 
 ## Submission form answers
@@ -310,5 +312,10 @@ hashfront init --site https://app.example.org --maintainers 0xM1,0xM2,0xM3 \
 | [`apps/demo-dapp/`](apps/demo-dapp) | HashSwap, the demo protocol frontend (plus the hijack copy used in the rehearsal) |
 | [`scripts/`](scripts) | wallet and watcher runners, `metrics-report.ts` (watcher log to [`docs/metrics.md`](docs/metrics.md)), `pack-guard.ts` |
 | [`docs/`](docs) | deploy runbook, rehearsal and wallet evidence, OKX API evidence, metrics, interviews, demo script (the business model is [`BUSINESS.md`](BUSINESS.md), the judge walkthrough [`JUDGES.md`](JUDGES.md)) |
+
+## Contact
+
+- **X:** DM [@hashfront_OKX](https://x.com/hashfront_OKX)
+- **Email:** [sytherrhere12@gmail.com](mailto:sytherrhere12@gmail.com)
 
 Built by [syther069](https://github.com/syther069).
