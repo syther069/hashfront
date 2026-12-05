@@ -79,7 +79,7 @@ Expect lines such as `circuit #4 on 0x39E44DbA…`, `live: v2`, `approvals M1, M
 | **User value and commercial potential** | the incident table in the [README](README.md#the-problem-with-numbers); [`BUSINESS.md`](BUSINESS.md) for users, reach, pricing and why teams stay |
 | **Innovation** | an onchain release policy as a TapeOut circuit, a verified copy on DeWEB, onchain alerts with fixed text, attacker addresses named from the approved bytes ([why a circuit](README.md#why-a-tapeout-circuit-not-just-a-safe)) |
 | **Ecosystem integration** | circuit #4, DeWEB, TapeSend, the TapeKit gateway, plus OKX Onchain OS (security, gateway, market) and the X Layer Builder Code ([OKX table](README.md#built-on-okx-onchain-os)) |
-| **Product readiness and UX** | the live status page, the verified copy, the Guard browser extension, `hashfront init` in one command; 294 unit tests and 41 Foundry tests in CI ([tests](README.md#tests)) |
+| **Product readiness and UX** | the live status page, the verified copy, the Guard browser extension, `hashfront init` in one command; 300 unit tests and 41 Foundry tests in CI ([tests](README.md#tests)) |
 | **Demo video** | link follows once recorded |
 
 ## What we do not claim

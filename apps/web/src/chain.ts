@@ -4,6 +4,7 @@ import { hexToBytes, type Address, type Hex, type PublicClient } from "viem";
 import { processorAbi, releaseGateAbi } from "@hashfront/cli/abi";
 import type { Context } from "@hashfront/cli/context";
 import { readGateInfo, readPolicy, readRelease, type GateInfo, type ReleaseState } from "@hashfront/cli/gate";
+import { releasePhase, type ReleasePhase } from "@hashfront/cli/phase";
 import type { Target } from "./config.ts";
 
 export const ALERT_KIND = { 1: "website mismatch", 2: "domain records changed", 3: "all clear" } as Record<number, string>;
@@ -17,6 +18,10 @@ export interface LastAlert {
 
 export interface ReleaseRow extends ReleaseState {
   status: "live" | "previous" | "pending" | "cancelled";
+  /** the full lifecycle, the same words as `hashfront status` (@hashfront/cli/phase) */
+  phase: ReleasePhase;
+  /** what has to happen before the release moves on */
+  next: string;
   /** policy input bits as the gate computes them right now, and its verdict */
   bits?: number;
   wouldAllow?: boolean;
@@ -70,9 +75,9 @@ export async function readSnapshot(ctx: Context): Promise<Snapshot> {
 async function readRow(ctx: Context, id: bigint, info: GateInfo): Promise<ReleaseRow> {
   const r = await readRelease(ctx, id);
   const status: ReleaseRow["status"] = r.cancelled ? "cancelled" : r.activated ? (id === info.liveRelease ? "live" : "previous") : "pending";
-  if (status !== "pending") return { ...r, status };
+  if (status !== "pending") return { ...r, status, ...releasePhase(r, info) };
   const policy = await readPolicy(ctx, id);
-  return { ...r, status, bits: policy.bits, wouldAllow: policy.allow };
+  return { ...r, status, bits: policy.bits, wouldAllow: policy.allow, ...releasePhase(r, info, r.sealedAt !== 0n ? policy.allow : undefined) };
 }
 
 /** Which maintainer slots have approved, as indexes 0..2. */

@@ -1,6 +1,7 @@
 // Small shared pieces: the brand mark, the loader and the error panel, so every page loads and fails the same way.
 import { useId, useState, type ReactNode } from "react";
 import { Check, Copy, InfoCircle, NavArrowDown, Refresh, WarningTriangle } from "./icons.tsx";
+import { useCopy } from "./copy.ts";
 
 /** The Hashfront mark (docs/brand/hashfront-mark.svg): a hash made of four bars, one node lit. Brand colours, not theme colours. */
 export function Logo() {
@@ -58,25 +59,15 @@ export function ErrorPanel({ title, detail, onRetry, children }: { title: string
   );
 }
 
-/** A value that is easy to copy: the text, and a button that says "Copied" when it worked. */
+/** A value that is easy to copy: the text, and a button that says "Copied", or that copying failed. */
 export function CopyField({ value, shown, label }: { value: string; shown?: string; label: string }) {
-  const [copied, setCopied] = useState(false);
+  const [state, copy] = useCopy();
+  const said = state === "copied" ? `${label} copied` : state === "failed" ? `Could not copy the ${label}: select the text instead` : `Copy ${label}`;
   return (
-    <span className="copyfield">
+    <span className="copyfield" data-copy={state}>
       <code title={value} translate="no">{shown ?? value}</code>
-      <button
-        type="button"
-        className="icon-only"
-        aria-label={copied ? `${label} copied` : `Copy ${label}`}
-        title={copied ? "Copied" : `Copy ${label}`}
-        onClick={() => {
-          void navigator.clipboard?.writeText(value).then(() => {
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
-          }, () => undefined);
-        }}
-      >
-        {copied ? <Check size={16} /> : <Copy size={16} />}
+      <button type="button" className="icon-only" aria-label={said} title={said} onClick={() => copy(value)}>
+        {state === "copied" ? <Check size={16} /> : state === "failed" ? <WarningTriangle size={16} /> : <Copy size={16} />}
       </button>
     </span>
   );
