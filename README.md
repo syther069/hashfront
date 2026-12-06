@@ -1,6 +1,6 @@
 # Hashfront
 
-[![CI](https://github.com/syther069/hashfront/actions/workflows/ci.yml/badge.svg)](https://github.com/syther069/hashfront/actions/workflows/ci.yml) [![Live on X Layer mainnet](https://img.shields.io/badge/X%20Layer-live%20on%20mainnet-1f6feb)](https://www.oklink.com/xlayer/address/0xAF96CA14DB35420BF46b6Ab8feB513306B7D80F6) [![Circuit #4, processor #409](https://img.shields.io/badge/circuit-%234%20%C2%B7%20processor%20%23409-555)](https://www.oklink.com/xlayer/address/0x39E44DbA62811E87fDe122CA4d6c082568a384D0) [![For judges: 3-minute walkthrough](https://img.shields.io/badge/judges-3--minute%20walkthrough-2ea043)](JUDGES.md) · MIT · Built for X Layer TapeOut Accelerate (Build X Series) · [@hashfront_OKX](https://x.com/hashfront_OKX)
+[![CI](https://github.com/syther069/hashfront/actions/workflows/ci.yml/badge.svg)](https://github.com/syther069/hashfront/actions/workflows/ci.yml) [![Live on X Layer mainnet](https://img.shields.io/badge/X%20Layer-live%20on%20mainnet-1f6feb)](https://www.oklink.com/xlayer/address/0xAF96CA14DB35420BF46b6Ab8feB513306B7D80F6) [![Contract verified on OKLink](https://img.shields.io/badge/OKLink-contract%20verified-2ea043)](https://www.oklink.com/xlayer/address/0xAF96CA14DB35420BF46b6Ab8feB513306B7D80F6/contract) [![Circuit #4, processor #409](https://img.shields.io/badge/circuit-%234%20%C2%B7%20processor%20%23409-555)](https://www.oklink.com/xlayer/address/0x39E44DbA62811E87fDe122CA4d6c082568a384D0) [![For judges: 3-minute walkthrough](https://img.shields.io/badge/judges-3--minute%20walkthrough-2ea043)](JUDGES.md) · MIT · Built for X Layer TapeOut Accelerate (Build X Series) · [@hashfront_OKX](https://x.com/hashfront_OKX)
 
 **Frontend integrity for DeFi: when the site users open stops matching the release its maintainers approved (a taken-over host or domain serving a changed app), Hashfront catches it in about a minute, warns users on Telegram and on chain, and keeps a copy of the approved app that the attacker cannot touch.**
 
@@ -92,7 +92,7 @@ flowchart LR
 | **Status page** | https://hashfront.site/status/: live release, open alerts, and the full release policy, all read from chain in your browser |
 | **Verified copy** (pin this) | https://4-2-409.tapekit.org/: HashSwap v1 served from chain by DeWEB; no server can change it |
 | **Protected demo site** | https://demo.hashfront.site: "HashSwap", the normal website the watcher checks (release v2 live) |
-| **ReleaseGate** | [`0xAF96CA14DB35420BF46b6Ab8feB513306B7D80F6`](https://www.oklink.com/xlayer/address/0xAF96CA14DB35420BF46b6Ab8feB513306B7D80F6) |
+| **ReleaseGate** | [`0xAF96CA14DB35420BF46b6Ab8feB513306B7D80F6`](https://www.oklink.com/xlayer/address/0xAF96CA14DB35420BF46b6Ab8feB513306B7D80F6) · [source verified on OKLink](https://www.oklink.com/xlayer/address/0xAF96CA14DB35420BF46b6Ab8feB513306B7D80F6/contract) |
 | **Policy circuit** | #4 on TapeOut processor #409 (`0x39E4…84D0`), held by the gate |
 | **Site container** | `0x5D96417d287f6F10979b63b80504926DE4CE92bA`, name `4.2.409.tape` |
 

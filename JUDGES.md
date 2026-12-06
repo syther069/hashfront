@@ -24,7 +24,7 @@ Everything below is on X Layer mainnet or in this repository. Nothing needs a wa
 
 | What | Address or id |
 |---|---|
-| ReleaseGate (our contract) | [`0xAF96CA14DB35420BF46b6Ab8feB513306B7D80F6`](https://www.oklink.com/xlayer/address/0xAF96CA14DB35420BF46b6Ab8feB513306B7D80F6) |
+| ReleaseGate (our contract) | [`0xAF96CA14DB35420BF46b6Ab8feB513306B7D80F6`](https://www.oklink.com/xlayer/address/0xAF96CA14DB35420BF46b6Ab8feB513306B7D80F6) · [source verified on OKLink](https://www.oklink.com/xlayer/address/0xAF96CA14DB35420BF46b6Ab8feB513306B7D80F6/contract): read the code and call the read functions there |
 | TapeOut processor #409 | [`0x39E44DbA62811E87fDe122CA4d6c082568a384D0`](https://www.oklink.com/xlayer/address/0x39E44DbA62811E87fDe122CA4d6c082568a384D0) |
 | Circuit ID (our release policy, held by the gate) | **4** |
 | DeWEB site container | `0x5D96417d287f6F10979b63b80504926DE4CE92bA`, name `4.2.409.tape` |
