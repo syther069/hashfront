@@ -75,7 +75,7 @@ The way in is the free plan: `hashfront init` sets up the gate in one command, a
 
 Protocol teams that want a free pilot, a hosted watcher, or help setting up the gate:
 
-- **X:** send a DM to [@hashfront_OKX](https://x.com/hashfront_OKX)
+- **X:** send a DM to [@hashfront_site](https://x.com/hashfront_site)
 - **Email:** [sytherrhere12@gmail.com](mailto:sytherrhere12@gmail.com)
 
 ## Open questions

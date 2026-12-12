@@ -11,7 +11,7 @@ export const LINKS = {
   status: "https://hashfront.site/status/",
   verifiedCopy: "https://4-2-409.tapekit.org/",
   github: GITHUB,
-  x: "https://x.com/hashfront_OKX",
+  x: "https://x.com/hashfront_site",
   readme: `${GITHUB}#readme`,
   protect: `${GITHUB}#run-it-yourself`,
   onboarding: blob("docs/onboarding-15min.md"),
